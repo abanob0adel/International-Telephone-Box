@@ -22,7 +22,7 @@ npx @wp-playground/cli@latest server --wp=7.1 --php=8.3 --mount=.:/wordpress/wp-
 ```
 
 - Open the printed URL; `--login` logs you in.
-- Classic checkout page: `/checkout/`. Add the test product (`/shop/` → "Intelebox test product", priced `10`) first.
+- Classic checkout page: `/checkout/` (content `[woocommerce_checkout]`). Add the test product (`/shop/` → "Intelebox test product", priced `10`) first.
 - Settings → International Tel Box → **WooCommerce** section (shown only while WooCommerce is active).
 
 Server-side validation (classic checkout + My Account) requires **PHP 8.1+**; on older PHP every
