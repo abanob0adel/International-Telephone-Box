@@ -370,10 +370,10 @@ class Intelebox_Admin
 
         <?php
         /**
-         * Extra settings sections. The WooCommerce integration hooks in only
-         * when WooCommerce is active; nothing renders otherwise.
+         * Settings sections added by integrations (e.g. WooCommerce). Each one
+         * hooks in only when its plugin is active.
          */
-        do_action( 'intelebox_settings_section_woocommerce' );
+        do_action( 'intelebox_settings_sections' );
         ?>
 
         <!-- ============================= Preview ============================= -->

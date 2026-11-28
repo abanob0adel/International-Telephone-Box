@@ -32,9 +32,9 @@ class Intelebox_WooCommerce
 {
 
     /**
-     * Action fired by `Intelebox_Admin` to render the WooCommerce settings section.
+     * Action fired by `Intelebox_Admin` where integrations add their settings sections.
      */
-    const SETTINGS_ACTION = 'intelebox_settings_section_woocommerce';
+    const SETTINGS_ACTION = 'intelebox_settings_sections';
 
     /**
      * `$errors->add()` code used for checkout validation errors.
