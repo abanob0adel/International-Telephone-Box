@@ -4,7 +4,7 @@
     'name' => 'international-telephone-box/international-telephone-box',
     'pretty_version' => 'dev-main',
     'version' => 'dev-main',
-    'reference' => '03571613d0afce09ec091efa452fe482acec1221',
+    'reference' => 'a611aec8cf9eda5eb3d1165edcfbf517e0e7f6de',
     'type' => 'wordpress-plugin',
     'install_path' => __DIR__ . '/../',
     'aliases' => 
