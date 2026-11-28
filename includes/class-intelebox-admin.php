@@ -368,6 +368,14 @@ class Intelebox_Admin
             </div>
         </section>
 
+        <?php
+        /**
+         * Extra settings sections. The WooCommerce integration hooks in only
+         * when WooCommerce is active; nothing renders otherwise.
+         */
+        do_action( 'intelebox_settings_section_woocommerce' );
+        ?>
+
         <!-- ============================= Preview ============================= -->
         <section class="intelebox-section" aria-labelledby="intelebox-heading-preview">
             <div class="intelebox-section__aside">

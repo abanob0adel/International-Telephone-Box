@@ -145,6 +145,11 @@ function initializeInternationalTelephoneBox(context = document) {
 
     const iti = window.intlTelInput(phoneInput, itiOptions);
 
+    // Let integrations (e.g. WooCommerce) react once intl-tel-input is ready.
+    document.dispatchEvent(
+      new CustomEvent("intelebox:init", { detail: { input: phoneInput, iti } })
+    );
+
     function isBlockedNumber(num) {
       return BLOCKED_DIALS.some((d) => num.startsWith(d));
     }

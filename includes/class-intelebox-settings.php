@@ -66,6 +66,10 @@ class Intelebox_Settings
             'initial_country'    => 'auto',
             'fallback_country'   => self::FALLBACK_DEFAULT,
             'geo_lookup'         => true,
+            // WooCommerce integration (section only rendered when WooCommerce is active).
+            'wc_validate'        => true,
+            'wc_sync_country'    => true,
+            'wc_shipping_phone'  => true,
         );
     }
 
@@ -231,6 +235,11 @@ class Intelebox_Settings
             array_key_exists( 'geo_lookup', $input ) ? $input['geo_lookup'] : false
         );
 
+        // WooCommerce toggles. Currently stored values are re-applied when a
+        // key is absent (e.g. the section is not rendered), never reset.
+        $current = get_option( self::OPTION_NAME, array() );
+        $current = is_array( $current ) ? $current : array();
+
         return array(
             'country_mode'        => $mode,
             'countries'           => $selected,
@@ -238,6 +247,9 @@ class Intelebox_Settings
             'initial_country'     => $initial_country,
             'fallback_country'    => $fallback_country,
             'geo_lookup'          => $geo_lookup,
+            'wc_validate'         => self::sanitize_toggle( $input, 'wc_validate', $current, $defaults ),
+            'wc_sync_country'     => self::sanitize_toggle( $input, 'wc_sync_country', $current, $defaults ),
+            'wc_shipping_phone'   => self::sanitize_toggle( $input, 'wc_shipping_phone', $current, $defaults ),
         );
     }
 
@@ -351,5 +363,28 @@ class Intelebox_Settings
             return $value;
         }
         return filter_var( $value, FILTER_VALIDATE_BOOLEAN );
+    }
+
+    /**
+     * Sanitize a boolean toggle that may not have been submitted.
+     *
+     * Priority: submitted value, then currently stored value, then the
+     * default. Keeps stored values intact when the control is not rendered.
+     *
+     * @param array  $input    Sanitizer input.
+     * @param string $key      Settings key.
+     * @param array  $current  Currently stored option value.
+     * @param array  $defaults Defaults for every key.
+     * @return bool
+     */
+    private static function sanitize_toggle( array $input, string $key, array $current, array $defaults ): bool
+    {
+        if ( array_key_exists( $key, $input ) ) {
+            return self::sanitize_bool( $input[ $key ] );
+        }
+        if ( array_key_exists( $key, $current ) ) {
+            return self::sanitize_bool( $current[ $key ] );
+        }
+        return ! empty( $defaults[ $key ] );
     }
 }

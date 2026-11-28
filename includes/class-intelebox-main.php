@@ -34,6 +34,23 @@ class Intelebox_Main
         add_action('wp_enqueue_scripts', array($this, 'enqueue_public_scripts'));
         add_action('wp_enqueue_scripts', array($this, 'enqueue_public_styles'));
         add_shortcode('intelebox_input', array($this, 'render_tel_box'));
+        add_action('plugins_loaded', array($this, 'maybe_load_woocommerce'), 20);
+    }
+
+    /**
+     * Load the WooCommerce integration only when WooCommerce is active.
+     *
+     * The integration file is not even required otherwise.
+     */
+    public function maybe_load_woocommerce()
+    {
+        if ( ! class_exists( 'WooCommerce' ) ) {
+            return;
+        }
+
+        require_once INTELEBOX_PLUGIN_DIR . 'includes/integrations/class-intelebox-woocommerce.php';
+
+        new \International_Telephone_Box\Integrations\Intelebox_WooCommerce();
     }
 
     /**
