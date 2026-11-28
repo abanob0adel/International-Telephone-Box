@@ -151,7 +151,7 @@ class Intelebox_WooCommerce
             return $data;
         }
 
-        $value = $data[ $phone_key ];
+        $value = sanitize_text_field( wp_unslash( (string) $data[ $phone_key ] ) );
         if ( '' === trim( $value ) ) {
             return $data;
         }
