@@ -1,0 +1,8 @@
+{
+    "billing_phone": "01012345678",
+    "billing_country": "EG",
+    "errors": [
+        "Billing Phone: Phone numbers from this country are not accepted."
+    ],
+    "cart_count": 1
+}
