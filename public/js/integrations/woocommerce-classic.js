@@ -80,7 +80,7 @@
     if (!input || !countryEl) return;
 
     const iti = instanceFor(input);
-    if (!iti || typeof iti.setCountry !== "function") return;
+    if (!iti) return;
 
     const code = normalizeCode(countryEl.value);
     if (!code) return;
@@ -91,8 +91,15 @@
     // Only when the phone is empty, or the visitor hasn't typed in it yet.
     if (!isEmpty(input) && isTouched(input)) return;
 
+    setItiCountry(iti, code);
+  }
+
+  // `iti.setCountry(code)`, or intl-tel-input v29's `setSelectedCountry`.
+  function setItiCountry(iti, code) {
     try {
-      iti.setCountry(code);
+      if (typeof iti.setCountry === "function") iti.setCountry(code);
+      else if (typeof iti.setSelectedCountry === "function")
+        iti.setSelectedCountry(code);
     } catch (e) {
       // Country not available in intl-tel-input; leave the current one.
     }
