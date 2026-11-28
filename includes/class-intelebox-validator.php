@@ -49,11 +49,6 @@ class Intelebox_Validator
     const EXCLUDED_DIAL_CODE = 972;
 
     /**
-     * Text domain for translatable messages.
-     */
-    const TEXT_DOMAIN = 'international-telephone-box';
-
-    /**
      * Result of `load_library()`, cached.
      *
      * @var bool|null
@@ -93,18 +88,7 @@ class Intelebox_Validator
             );
         }
 
-        try {
-            $util = PhoneNumberUtil::getInstance();
-        } catch ( \Throwable $e ) {
-            // The library failed to load; behave as on PHP < 8.1.
-            return array(
-                'ok'      => true,
-                'e164'    => $raw,
-                'country' => '',
-                'code'    => 'unavailable',
-            );
-        }
-
+        $util    = PhoneNumberUtil::getInstance();
         $invalid = array(
             'ok'      => false,
             'e164'    => '',
@@ -112,7 +96,13 @@ class Intelebox_Validator
             'code'    => 'invalid',
         );
 
-        // Parse with the hint, or as international if it starts with '+'.
+        // "00" is the international call prefix across the Middle East and Europe;
+        // treat it like "+" so it parses without a country hint.
+        if ( '00' === substr( $raw, 0, 2 ) ) {
+            $raw = '+' . substr( $raw, 2 );
+        }
+
+        // Parse as international if it starts with '+', otherwise with the hint.
         if ( '+' === substr( $raw, 0, 1 ) ) {
             $region = PhoneNumberUtil::UNKNOWN_REGION;
         } else {
@@ -123,17 +113,13 @@ class Intelebox_Validator
         try {
             $number = $util->parse( $raw, $region );
         } catch ( \Throwable $e ) {
-            // Unparseable input. Nothing about it can be trusted.
+            // Unparseable input (NumberParseException).
             return $invalid;
         }
 
-        try {
-            $country   = strtolower( (string) $util->getRegionCodeForNumber( $number ) );
-            $dial_code = (int) $number->getCountryCode();
-            $valid     = $util->isValidNumber( $number );
-        } catch ( \Throwable $e ) {
-            return $invalid;
-        }
+        $country   = strtolower( (string) $util->getRegionCodeForNumber( $number ) );
+        $dial_code = (int) $number->getCountryCode();
+        $valid     = $util->isValidNumber( $number );
 
         // Israel (`il` / `+972`) stays excluded. This is intentional.
         if ( self::EXCLUDED_REGION === $country || self::EXCLUDED_DIAL_CODE === $dial_code ) {
@@ -160,15 +146,9 @@ class Intelebox_Validator
             );
         }
 
-        try {
-            $e164 = $util->format( $number, PhoneNumberFormat::E164 );
-        } catch ( \Throwable $e ) {
-            return $invalid;
-        }
-
         return array(
             'ok'      => true,
-            'e164'    => $e164,
+            'e164'    => $util->format( $number, PhoneNumberFormat::E164 ),
             'country' => $country,
             'code'    => '',
         );
@@ -184,22 +164,15 @@ class Intelebox_Validator
      */
     public static function message( string $code ): string
     {
+        // Literal strings, so translation tools can extract them.
         switch ( $code ) {
             case 'invalid':
-                $text = 'Please enter a valid phone number.';
-                break;
+                return __( 'Please enter a valid phone number.', 'international-telephone-box' );
             case 'not_allowed':
-                $text = 'Phone numbers from this country are not accepted.';
-                break;
+                return __( 'Phone numbers from this country are not accepted.', 'international-telephone-box' );
             default:
                 return '';
         }
-
-        if ( function_exists( '__' ) ) {
-            return \__( $text, self::TEXT_DOMAIN );
-        }
-
-        return $text;
     }
 
     /**
@@ -286,43 +259,17 @@ class Intelebox_Validator
      */
     private static function is_allowed( string $region ): bool
     {
-        if ( '' === $region || self::EXCLUDED_REGION === $region ) {
+        if ( '' === $region ) {
             return false;
         }
 
-        try {
-            $settings = Intelebox_Settings::get();
-        } catch ( \Throwable $e ) {
-            return false;
-        }
+        // `get()` returns sanitized settings, so no re-validation is needed here.
+        $settings = Intelebox_Settings::get();
 
-        $mode = isset( $settings['country_mode'] ) && is_string( $settings['country_mode'] )
-            ? strtolower( trim( $settings['country_mode'] ) )
-            : 'all';
-
-        $selected = array();
-        if ( isset( $settings['countries'] ) && is_array( $settings['countries'] ) ) {
-            foreach ( $settings['countries'] as $code ) {
-                if ( is_string( $code ) || is_numeric( $code ) ) {
-                    $selected[] = strtolower( trim( (string) $code ) );
-                }
-            }
-        }
-
-        try {
-            $valid_codes = array_keys( Intelebox_Settings::countries() );
-        } catch ( \Throwable $e ) {
-            $valid_codes = array();
-        }
-
-        if ( 'include' === $mode ) {
-            $offered = $selected;
-        } elseif ( 'exclude' === $mode ) {
-            $offered = array_values( array_diff( $valid_codes, $selected ) );
-        } else {
-            $offered = $valid_codes;
-        }
-
-        return in_array( $region, $offered, true );
+        return in_array(
+            $region,
+            Intelebox_Settings::offered( $settings['country_mode'], $settings['countries'] ),
+            true
+        );
     }
 }

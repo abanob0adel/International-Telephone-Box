@@ -22,8 +22,6 @@ class ComposerAutoloaderInit307ea681cb24b216c169fb613b869c9f
             return self::$loader;
         }
 
-        require __DIR__ . '/platform_check.php';
-
         spl_autoload_register(array('ComposerAutoloaderInit307ea681cb24b216c169fb613b869c9f', 'loadClassLoader'), true, true);
         self::$loader = $loader = new \International_Telephone_Box\Vendor\Composer\Autoload\ClassLoader(\dirname(__DIR__));
         spl_autoload_unregister(array('ComposerAutoloaderInit307ea681cb24b216c169fb613b869c9f', 'loadClassLoader'));

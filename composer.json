@@ -25,5 +25,8 @@
     "scripts": {
         "prefix": "@php vendor/bin/strauss",
         "test": "@php vendor/bin/phpunit"
+    },
+    "config": {
+        "platform-check": false
     }
 }

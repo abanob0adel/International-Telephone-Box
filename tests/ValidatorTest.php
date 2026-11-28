@@ -47,6 +47,28 @@ final class ValidatorTest extends TestCase
     }
 
     /**
+     * `00` international prefix, no hint (e.g. a form without a country field).
+     */
+    public function testDoubleZeroPrefixWithoutHint(): void
+    {
+        $result = Intelebox_Validator::check( '00201012345678' );
+
+        $this->assertTrue( $result['ok'] );
+        $this->assertSame( '+201012345678', $result['e164'] );
+    }
+
+    /**
+     * Arabic-Indic digits, as typed on an Arabic keyboard.
+     */
+    public function testArabicIndicDigits(): void
+    {
+        $result = Intelebox_Validator::check( '٠١٠١٢٣٤٥٦٧٨', 'eg' );
+
+        $this->assertTrue( $result['ok'] );
+        $this->assertSame( '+201012345678', $result['e164'] );
+    }
+
+    /**
      * `+1 202-555-0143` -> ok, country `us`.
      */
     public function testUsNumberWithSpacesAndDashes(): void
