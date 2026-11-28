@@ -1,0 +1,93 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="file:///Users/abanobadel/orca/International-Telephone-Box/public/css/intlTelInput.css">
+<style>
+  @font-face { font-family: "Clash Display"; src: url("../site/ClashDisplay-Variable.woff2") format("woff2"); font-weight: 200 700; }
+  @font-face { font-family: "Schibsted Grotesk"; src: url("file:///Users/abanobadel/orca/International-Telephone-Box/public/admin/fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 400 900; }
+  @font-face { font-family: "JetBrains Mono"; src: url("file:///Users/abanobadel/orca/International-Telephone-Box/public/admin/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; }
+  :root {
+    --paper: #f4f1ea; --paper-2: #efebe2; --ink: #1a1917; --text: #3c3a35; --muted: #6b665e;
+    --line: #c9c2b2; --accent: #8a5a2b; --accent-soft: rgba(138, 90, 43, .10);
+    --iti-path-flags-1x: url("file:///Users/abanobadel/orca/International-Telephone-Box/public/img/flags.webp");
+    --iti-path-flags-2x: url("file:///Users/abanobadel/orca/International-Telephone-Box/public/img/flags-2x.webp");
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 772px; height: 250px; overflow: hidden; background: var(--paper); }
+  body { position: relative; font-family: "Schibsted Grotesk", sans-serif; color: var(--ink); }
+
+  .left { position: absolute; left: 36px; top: 30px; width: 380px; }
+  .eyebrow { font: 400 9.5px/1 "JetBrains Mono", monospace; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin-top: 14px; font: 500 42px/0.98 "Clash Display", sans-serif; letter-spacing: -0.035em; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { margin-top: 14px; font-size: 13px; line-height: 1.45; color: var(--text); width: 330px; }
+  .tags { position: absolute; left: 36px; bottom: 26px; display: flex; gap: 6px; }
+  .tag { font: 400 9px/1 "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ink);
+         border: 1px solid var(--line); border-radius: 999px; padding: 6px 9px; }
+
+  .right { position: absolute; right: 36px; top: 26px; width: 300px; }
+  .label { font: 400 9px/1 "JetBrains Mono", monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .field { margin-top: 8px; display: flex; align-items: center; gap: 8px; padding: 8px 0 9px; border-bottom: 1px solid var(--ink); }
+  .field .dial { font: 500 16px/1 "Schibsted Grotesk"; }
+  .field .num { font: 400 16px/1 "Schibsted Grotesk"; letter-spacing: .01em; }
+  .field .ok { margin-inline-start: auto; font: 400 9px/1 "JetBrains Mono"; letter-spacing: .1em; color: #00795e; }
+  .chev { width: 7px; height: 7px; border-right: 1.3px solid var(--ink); border-bottom: 1.3px solid var(--ink); transform: rotate(45deg) translateY(-2px); margin-inline: 1px 4px; }
+  .list { margin-top: 9px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 9px; height: 25px; padding: 0 10px; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+  .row:last-child { border-bottom: 0; }
+  .row.on { background: var(--accent-soft); }
+  .row .code { margin-inline-start: auto; font: 400 10.5px/1 "JetBrains Mono"; color: var(--muted); }
+  .row .check { width: 11px; height: 11px; border: 1px solid var(--ink); border-radius: 2px; position: relative; }
+  .row.on .check { background: var(--ink); }
+  .row.on .check::after { content: ""; position: absolute; left: 3px; top: 0.5px; width: 3px; height: 6px; border: solid var(--paper); border-width: 0 1.4px 1.4px 0; transform: rotate(45deg); }
+
+  .by { position: absolute; right: 36px; bottom: 26px; display: flex; align-items: center; gap: 8px;
+        font: 400 9px/1 "JetBrains Mono"; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .by svg { height: 13px; width: auto; color: var(--ink); }
+  .rule { position: absolute; left: 36px; right: 36px; bottom: 58px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+  <div class="left">
+    <p class="eyebrow">WordPress plugin · 243 countries</p>
+    <h1>International<br>Telephone <em>Box</em></h1>
+    <p class="lede">Flags, dial codes and validation on every phone field. You choose the countries.</p>
+  </div>
+
+  <div class="right">
+    <p class="label">Phone</p>
+    <div class="field">
+      <span class="iti__flag iti__eg"></span><span class="chev"></span>
+      <span class="dial">+20</span><span class="num">101 234 5678</span>
+      <span class="ok">✓ VALID</span>
+    </div>
+    <div class="list">
+      <div class="row on"><span class="check"></span><span class="iti__flag iti__eg"></span>Egypt<span class="code">+20</span></div>
+      <div class="row on"><span class="check"></span><span class="iti__flag iti__sa"></span>Saudi Arabia<span class="code">+966</span></div>
+      <div class="row on"><span class="check"></span><span class="iti__flag iti__ae"></span>United Arab Emirates<span class="code">+971</span></div>
+      <div class="row"><span class="check"></span><span class="iti__flag iti__kw"></span>Kuwait<span class="code">+965</span></div>
+    </div>
+  </div>
+
+    <div class="tags">
+    <span class="tag">Validation</span><span class="tag">E.164</span><span class="tag">Country rules</span><span class="tag">Privacy-first</span>
+  </div>
+  <div class="by">By <svg width="176" height="27" viewBox="0 0 176 27" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest">
+<g clip-path="url(#clip0_1017_1323)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M47.8569 16.9624L45.8647 13.2283C45.8558 13.2058 45.8451 13.1839 45.8328 13.163L41.7016 5.38331C41.6416 5.2671 41.5502 5.1697 41.4376 5.10201C41.3249 5.03432 41.1955 4.99901 41.0637 5.00002H32.6844C32.5527 4.99901 32.4232 5.03432 32.3106 5.10201C32.1979 5.1697 32.1065 5.2671 32.0466 5.38331L27.9026 13.163C27.846 13.2661 27.8164 13.3816 27.8164 13.499C27.8164 13.6163 27.846 13.7318 27.9026 13.8349L32.0359 21.6146C32.0959 21.7308 32.1873 21.8282 32.2999 21.8959C32.4126 21.9636 32.542 21.9989 32.6738 21.9979H41.0531C41.1848 21.9989 41.3143 21.9636 41.4269 21.8959C41.5396 21.8282 41.631 21.7308 41.6909 21.6146L44.3955 16.5222L46.8406 17.9227C46.9768 18.002 47.1355 18.0347 47.2923 18.0157C47.4492 17.9967 47.5953 17.927 47.7081 17.8174C47.8252 17.7115 47.9034 17.5699 47.9303 17.4151C47.9573 17.2603 47.9314 17.101 47.8569 16.9624ZM35.9098 11.3645L31.8169 13.4979L35.9098 15.6313V17.6658L33.25 16.28L29.6865 14.4225V12.5755L33.25 10.7179L35.9098 9.33215V11.3645ZM43.9405 14.4225L40.377 16.28L37.7171 17.6658V15.6313L41.8121 13.4979L37.7171 11.3645V9.33215L40.377 10.7179L43.9405 12.5755V14.4225Z" fill="currentColor"></path>
+<path d="M64.6137 21.6651L63.002 17.1645H55.5051L53.8701 21.6651H51.5312L57.829 5H60.8822L67.0354 21.6651H64.6137ZM56.2259 15.1364H62.2813L60.5995 10.4231C60.2791 9.50343 60.0665 8.82106 59.9616 8.37598C59.8271 7.79017 59.7622 7.1908 59.7681 6.59006H58.8071C58.7889 7.21556 58.7084 7.83775 58.5668 8.4476C58.405 9.11683 58.2048 9.77638 57.9672 10.4231L56.2259 15.1364Z" fill="currentColor"></path>
+<path d="M71.5334 19.0937H70.2854C71.021 20.1088 71.3896 20.9659 71.391 21.6651H69.5391V5H71.5823V7.81157C71.5823 9.65506 71.1337 11.1995 70.2364 12.4449H71.5334C72.1897 10.5073 73.4718 9.53923 75.3797 9.54063C76.0482 9.53084 76.7094 9.67848 77.309 9.97141C77.9086 10.2643 78.4294 10.6942 78.8284 11.2255C79.7341 12.3487 80.187 13.8566 80.187 15.7493C80.187 17.6419 79.7341 19.154 78.8284 20.2857C77.9226 21.4187 76.7731 21.986 75.3797 21.9874C74.3067 21.9874 73.4895 21.7255 72.9282 21.2018C72.318 20.6047 71.8426 19.8862 71.5334 19.0937ZM78.097 15.7366C78.097 12.8008 77.0069 11.3322 74.8269 11.3308C74.3571 11.3142 73.8901 11.408 73.464 11.6046C73.0379 11.8011 72.6648 12.0949 72.3754 12.4617C71.7673 13.2157 71.4633 14.3073 71.4633 15.7366C71.4633 17.1659 71.7716 18.2646 72.3881 19.0326C72.669 19.4089 73.0373 19.7126 73.4618 19.9179C73.8864 20.1232 74.3546 20.2241 74.8269 20.212C77.0069 20.212 78.097 18.7202 78.097 15.7366Z" fill="currentColor"></path>
+<path d="M82.5637 18.6176C82.5637 17.1251 83.2526 16.0216 84.6304 15.3069C86.0252 14.5614 87.836 14.1093 90.0628 13.9506V13.6179C90.0628 12.0931 89.1896 11.3307 87.4433 11.3307C85.7934 11.3307 84.7303 12.0531 84.254 13.4978L82.3086 12.7839C82.6034 11.8463 83.2115 11.036 84.0329 10.4862C84.9132 9.85998 86.0585 9.54688 87.4688 9.54688C88.9742 9.54688 90.1238 9.9035 90.9175 10.6167C91.7113 11.33 92.1082 12.3219 92.1082 13.5926V19.1841C92.0848 19.3782 92.1364 19.5739 92.2528 19.7317C92.4125 19.8462 92.6097 19.8973 92.8056 19.8749H94.0558V21.6609H93.1415C92.2755 21.6609 91.6908 21.4903 91.3874 21.1491C91.0841 20.8079 90.9317 20.1529 90.9303 19.1841H90.0649C89.8801 19.9892 89.4223 20.7072 88.768 21.2186C88.0838 21.7442 87.2373 22.0195 86.3717 21.9978C85.1853 21.9978 84.2562 21.696 83.5843 21.0922C82.9124 20.4885 82.5722 19.6636 82.5637 18.6176ZM90.0628 16.7832V15.4733C86.4681 15.8706 84.6708 16.8626 84.6708 18.4491C84.6573 18.7011 84.7011 18.9528 84.799 19.1857C84.8969 19.4187 85.0464 19.6268 85.2363 19.7949C85.612 20.122 86.1605 20.2849 86.882 20.2835C87.3009 20.2912 87.717 20.2139 88.1046 20.0563C88.4922 19.8988 88.8431 19.6643 89.1358 19.3674C89.7538 18.7566 90.0628 17.8952 90.0628 16.7832Z" fill="currentColor"></path>
+<path d="M96.2422 21.6649V9.87108H98.2366C98.2366 10.5843 97.8524 11.4969 97.0842 12.6089H98.2621C98.5097 11.7929 98.979 11.06 99.6186 10.4902C100.296 9.85629 101.2 9.51403 102.132 9.53832C103.51 9.53832 104.547 9.92302 105.244 10.6924C105.942 11.4618 106.29 12.5528 106.288 13.9652V21.6565H104.245V14.4496C104.245 12.3702 103.372 11.3306 101.626 11.3306C100.65 11.3306 99.9056 11.6324 99.3911 12.2362C98.9458 12.7691 98.6405 13.4029 98.5023 14.0811C98.3426 14.9302 98.2685 15.793 98.2812 16.6568V21.6565L96.2422 21.6649Z" fill="currentColor"></path>
+<path d="M109.22 15.7838C109.22 14.0063 109.746 12.5223 110.796 11.3316C111.278 10.7604 111.883 10.3035 112.568 9.99479C113.252 9.68606 113.997 9.53332 114.748 9.54782C115.5 9.5333 116.246 9.68602 116.93 9.99474C117.615 10.3035 118.221 10.7603 118.703 11.3316C119.752 12.5237 120.277 14.0077 120.277 15.7838C120.277 17.5599 119.744 19.0341 118.68 20.2065C118.199 20.7736 117.596 21.2279 116.917 21.5367C116.237 21.8455 115.496 22.0012 114.748 21.9924C113.211 22.0247 111.897 21.4294 110.807 20.2065C109.72 18.9908 109.152 17.4057 109.22 15.7838ZM118.163 15.8091C118.163 14.3643 117.854 13.2573 117.236 12.4879C116.944 12.1133 116.566 11.8131 116.133 11.612C115.701 11.4109 115.226 11.3148 114.748 11.3316C114.269 11.3123 113.792 11.4072 113.357 11.6083C112.922 11.8095 112.543 12.1112 112.25 12.4879C111.639 13.2559 111.335 14.3629 111.336 15.8091C111.337 17.2552 111.642 18.3462 112.25 19.0819C112.547 19.4523 112.928 19.7478 113.362 19.9444C113.796 20.1409 114.271 20.2329 114.748 20.2128C115.226 20.2333 115.701 20.1414 116.136 19.9449C116.57 19.7483 116.952 19.4526 117.249 19.0819C117.857 18.3279 118.162 17.2391 118.163 15.8154V15.8091Z" fill="currentColor"></path>
+<path d="M125.815 19.0937H124.567C125.302 20.1088 125.671 20.9659 125.672 21.6651H123.82V5H125.864V7.81157C125.864 9.65506 125.415 11.1995 124.518 12.4449H125.815C126.471 10.5073 127.753 9.53923 129.661 9.54063C130.329 9.53084 130.991 9.67848 131.59 9.97141C132.19 10.2643 132.711 10.6942 133.11 11.2255C134.015 12.3487 134.468 13.8566 134.468 15.7493C134.468 17.6419 134.015 19.154 133.11 20.2857C132.204 21.4187 131.054 21.986 129.661 21.9874C128.587 21.9874 127.769 21.7255 127.209 21.2018C126.599 20.6047 126.124 19.8862 125.815 19.0937ZM132.378 15.7366C132.378 12.8008 131.288 11.3322 129.108 11.3308C128.638 11.3142 128.171 11.408 127.745 11.6046C127.319 11.8011 126.946 12.0949 126.657 12.4617C126.049 13.2157 125.745 14.3073 125.745 15.7366C125.745 17.1659 126.053 18.2646 126.669 19.0326C126.95 19.4089 127.319 19.7126 127.743 19.9179C128.168 20.1232 128.636 20.2241 129.108 20.212C131.288 20.212 132.378 18.7202 132.378 15.7366Z" fill="currentColor"></path>
+</g>
+<defs>
+<clipPath id="clip0_1017_1323">
+<rect width="120" height="17" fill="currentColor" transform="translate(27.8203 5)"></rect>
+</clipPath>
+</defs>
+</svg></div>
+</body>
+</html>
