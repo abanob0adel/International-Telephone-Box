@@ -330,9 +330,16 @@ class Intelebox_WooCommerce
             return true;
         }
 
+        // WooCommerce can render the Checkout block on a shortcode/classic page;
+        // use its own detection when available.
         $cart_checkout_utils = '\Automattic\WooCommerce\Blocks\Utils\CartCheckoutUtils';
-        if ( class_exists( $cart_checkout_utils ) && method_exists( $cart_checkout_utils, 'is_checkout_block' ) ) {
-            return (bool) $cart_checkout_utils::is_checkout_block();
+        if ( class_exists( $cart_checkout_utils ) ) {
+            if ( method_exists( $cart_checkout_utils, 'is_checkout_block' ) && $cart_checkout_utils::is_checkout_block() ) {
+                return true;
+            }
+            if ( method_exists( $cart_checkout_utils, 'is_checkout_block_default' ) && $cart_checkout_utils::is_checkout_block_default() ) {
+                return true;
+            }
         }
 
         return false;

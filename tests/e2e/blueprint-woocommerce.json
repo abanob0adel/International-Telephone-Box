@@ -18,7 +18,7 @@
     },
     {
       "step": "activatePlugin",
-      "plugin": "international-telephone-box/international-telephone-box.php"
+      "pluginPath": "international-telephone-box/international-telephone-box.php"
     },
     {
       "step": "runPHP",
