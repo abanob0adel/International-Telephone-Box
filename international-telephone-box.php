@@ -30,6 +30,7 @@ define('INTELEBOX_PLUGIN_FILE', __FILE__);
 // Include main class
 require_once INTELEBOX_PLUGIN_DIR . 'includes/class-intelebox-main.php';
 require_once INTELEBOX_PLUGIN_DIR . 'includes/class-intelebox-settings.php';
+require_once INTELEBOX_PLUGIN_DIR . 'includes/class-intelebox-validator.php';
 
 function intelebox_run_plugin()
 {

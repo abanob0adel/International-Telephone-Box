@@ -1,0 +1,46 @@
+<?php
+
+/**
+ * libphonenumber-for-php-lite data file
+ * This file has been @generated from libphonenumber data
+ * Do not modify!
+ * @internal
+ */
+
+declare(strict_types=1);
+
+namespace International_Telephone_Box\Vendor\libphonenumber\data;
+
+use International_Telephone_Box\Vendor\libphonenumber\PhoneMetadata;
+use International_Telephone_Box\Vendor\libphonenumber\PhoneNumberDesc;
+
+/**
+ * @internal
+ */
+class ShortNumberMetadata_UG extends PhoneMetadata
+{
+    protected const ID = 'UG';
+    protected const COUNTRY_CODE = 0;
+
+    protected ?string $internationalPrefix = '';
+
+    public function __construct()
+    {
+        $this->generalDesc = (new PhoneNumberDesc())
+            ->setNationalNumberPattern('9\d\d')
+            ->setPossibleLength([3]);
+        $this->premiumRate = PhoneNumberDesc::empty();
+        $this->tollFree = (new PhoneNumberDesc())
+            ->setNationalNumberPattern('999')
+            ->setExampleNumber('999');
+        $this->emergency = (new PhoneNumberDesc())
+            ->setNationalNumberPattern('999')
+            ->setExampleNumber('999');
+        $this->short_code = (new PhoneNumberDesc())
+            ->setNationalNumberPattern('999')
+            ->setExampleNumber('999');
+        $this->standard_rate = PhoneNumberDesc::empty();
+        $this->carrierSpecific = PhoneNumberDesc::empty();
+        $this->smsServices = PhoneNumberDesc::empty();
+    }
+}

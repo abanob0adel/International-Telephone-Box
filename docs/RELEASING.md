@@ -39,6 +39,23 @@ WordPress.org serves the version whose `Stable tag:` in `trunk/readme.txt` match
 5. `.github/workflows/deploy.yml` runs `10up/action-wordpress-plugin-deploy`. It copies the repo (minus `.distignore`) into `trunk/`, creates `tags/X.Y.Z/`, syncs `.wordpress-org/` into `assets/`, and attaches a zip to a GitHub release.
 6. Check https://wordpress.org/plugins/international-telephone-box/. It can take a few minutes, and the zip cache up to about an hour.
 
+## Updating bundled dependencies
+
+`composer.json` is development tooling only; the plugin does not require Composer at runtime.
+`giggsey/libphonenumber-for-php-lite` is shipped under `includes/vendor-prefixed/`, namespaced
+`International_Telephone_Box\Vendor\`, and is loaded only on PHP 8.1+.
+
+When updating any bundled dependency, run and commit the result:
+
+```sh
+composer update
+composer run prefix      # Strauss re-prefixes into includes/vendor-prefixed/
+git add includes/vendor-prefixed composer.json composer.lock
+```
+
+`includes/vendor-prefixed/` is committed because WordPress.org installs from SVN, not Composer.
+`/vendor` stays git-ignored. `composer install && composer run prefix && composer test` must pass.
+
 ## Readme-only changes (e.g. "Tested up to")
 
 Merge to `main`, then run the **Update WordPress.org readme and assets** workflow from the Actions tab (`gh workflow run assets.yml`). Do this only when `Stable tag` already matches a released tag.

@@ -1,0 +1,29 @@
+{
+    "name": "international-telephone-box/international-telephone-box",
+    "description": "WordPress plugin for international telephone numbers. Composer is development tooling only; the plugin does not require Composer at runtime.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "giggsey/libphonenumber-for-php-lite": "^9.0"
+    },
+    "require-dev": {
+        "brianhenryie/strauss": "^0.32",
+        "phpunit/phpunit": "^11.5"
+    },
+    "extra": {
+        "strauss": {
+            "target_directory": "includes/vendor-prefixed",
+            "namespace_prefix": "International_Telephone_Box\\Vendor\\",
+            "classmap_prefix": "Intelebox_Vendor_",
+            "constant_prefix": "INTELEBOX_VENDOR_",
+            "packages": [
+                "giggsey/libphonenumber-for-php-lite"
+            ],
+            "delete_vendor_files": false
+        }
+    },
+    "scripts": {
+        "prefix": "@php vendor/bin/strauss",
+        "test": "@php vendor/bin/phpunit"
+    }
+}
