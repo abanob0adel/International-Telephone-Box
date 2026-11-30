@@ -1,14 +1,14 @@
 === International Telephone Box ===
 Contributors: abanob0adel
-Tags: telephone, international, phone, validation, formatting
+Tags: telephone, international, phone, validation, woocommerce
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A WordPress plugin for handling international telephone numbers with validation and formatting.
+International phone field with country flags, dial codes and real validation, for WooCommerce checkout and any form.
 
 == Description ==
 
@@ -24,10 +24,29 @@ International Telephone Box is a WordPress plugin that provides a robust solutio
 * Mobile-friendly interface
 * Customizable appearance with custom CSS
 * A settings page to choose which countries are offered
+* WooCommerce: classic checkout, the Checkout block and My Account, with server-side validation
+* Arabic and other right-to-left sites, with country names in the site language
 
 = Settings =
 
 Go to **Settings → International Telephone Box** to configure the phone field. You can choose which countries are offered (all, only selected, or all except selected), the default and fallback country, up to five preferred countries shown at the top of the dropdown, and whether the visitor's country is detected with ipapi.co. The page includes a live preview. With no settings saved, the field behaves exactly as it did before.
+
+= WooCommerce =
+
+The phone field on the classic checkout, the Checkout block and My Account → Addresses is enhanced and checked:
+
+* Numbers are validated on the server with libphonenumber (Google's phone number data), so an invalid number, or one from a country you don't offer, stops the order with a clear message.
+* Orders and customers store the number in one format, E.164 (for example `+201012345678`), ready for delivery companies, SMS and WhatsApp.
+* The phone country follows the billing country while the phone field is empty.
+* Settings → International Telephone Box has a WooCommerce section to turn each of these off.
+
+Server-side validation needs PHP 8.1 or newer. On older PHP the plugin keeps working with browser validation only.
+
+To make the phone field required, edit the Checkout page, select the Checkout block and set **Phone** to **Required** (classic checkout: Appearance → Customize → WooCommerce → Checkout).
+
+= Right-to-left sites =
+
+On Arabic and other right-to-left sites, country names follow the site language. The country box stays on the left by default, where the number starts, because phone numbers always read left to right. You can move it to the right in the settings.
 
 = Shortcode =
 
@@ -59,6 +78,14 @@ Yes. The **Settings → International Telephone Box** page lets you choose which
 
 Yes. On **Settings → International Telephone Box**, choose "Only selected" to offer just a chosen set of countries, or "All except selected" to remove specific countries. You can also set a default and fallback country and up to five preferred countries shown at the top.
 
+= Does it work with the WooCommerce Checkout block? =
+
+Yes. The number is synced to the Checkout block, an invalid number shows the block's own error message under the field, and the order is validated again on the server before payment.
+
+= Does it work with Gravity Forms, WPForms and Contact Form 7? =
+
+Yes, any form phone (tel) field is enhanced. If another plugin already adds its own international phone library to a field, this plugin leaves that field alone.
+
 = How do I get the full international number? =
 
 On blur, the field value becomes an E.164 number (for example `+14155552671`), and the plugin adds a hidden `full_phone` field containing the full international number.
@@ -72,6 +99,10 @@ This plugin includes the following libraries:
   - Unminified source: https://github.com/jackocnr/intl-tel-input/tree/v29.5.12/packages/core/src
   - Copyright (c) 2014-2016 Jack O'Connor
   - Bundled files: public/js/intlTelInputWithUtils.min.js, public/css/intlTelInput.css, public/img/flags.webp, public/img/flags-2x.webp (renamed from flags@2x.webp)
+
+* libphonenumber for PHP (lite, v9.0.44) - Apache License 2.0
+  - Source: https://github.com/giggsey/libphonenumber-for-php-lite
+  - Bundled in includes/vendor-prefixed/ under the namespace International_Telephone_Box\Vendor, with symfony/polyfill-mbstring (MIT). Loaded only on PHP 8.1 or newer.
 
 * Schibsted Grotesk - SIL Open Font License 1.1 (OFL 1.1)
   - Bundled file: public/admin/fonts/schibsted-grotesk-latin-wght-normal.woff2
@@ -99,6 +130,17 @@ This plugin connects to the following external service:
 1. Settings page: choose which countries the phone field offers.
 
 == Changelog ==
+
+= 1.4.0 =
+* New: WooCommerce integration for the classic checkout, the Checkout block and My Account → Addresses. Phone numbers are validated on the server and saved on orders in E.164.
+* New: the phone country follows the billing country while the phone field is empty.
+* New: WooCommerce section in the settings page.
+* New: server-side validation with libphonenumber (needs PHP 8.1+; older PHP keeps browser-only validation). Numbers starting with 00 and Arabic-Indic digits are understood.
+* New: right-to-left sites show country names in the site language. The country box stays on the left by default; a setting moves it to the right.
+* Fixed: the WooCommerce Checkout block always reported "Please enter a valid phone" because the number never reached the checkout.
+* Fixed: with Gravity Forms AJAX forms, a second, broken flag appeared above the phone field.
+* Fixed: phone fields that fill their row no longer get narrower, and the Checkout block's label no longer covers the country box.
+* Fixed: the plugin no longer restyles or re-initialises phone fields that another plugin already enhances.
 
 = 1.3.1 =
 * Fixed: country flags were missing on the settings page on high-resolution (retina) screens.
@@ -144,6 +186,9 @@ This plugin connects to the following external service:
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+Adds WooCommerce support (classic checkout, Checkout block, My Account) with server-side validation, fixes the Gravity Forms duplicate flag and improves right-to-left sites. Server-side validation needs PHP 8.1+.
 
 = 1.3.1 =
 Fixes missing country flags on the settings page on retina screens.
