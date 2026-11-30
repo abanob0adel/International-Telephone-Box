@@ -12,12 +12,12 @@ window.inteleboxLayout = (function () {
    * Extra intl-tel-input options that depend on where the field sits.
    *
    * @param {HTMLInputElement} input
-   * @param {string} rtlLayout "right" (country box on the right on RTL pages) or "left".
+   * @param {string} rtlLayout "left" (default) or "right" (country box on the right on RTL pages).
    */
   function options(input, rtlLayout) {
     const isRtl = getComputedStyle(input.parentElement || input).direction === "rtl";
     const classes = ["intelebox-iti"];
-    if (isRtl && rtlLayout !== "left") classes.push("intelebox-rtl");
+    if (isRtl && rtlLayout === "right") classes.push("intelebox-rtl");
 
     const opts = {
       containerClass: classes.join(" "),

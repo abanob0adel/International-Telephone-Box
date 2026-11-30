@@ -350,7 +350,7 @@
       initial: initialEl ? initialEl.value : "auto",
       fallback: fallbackEl ? fallbackEl.value : "eg",
       geo: geoEl ? !!geoEl.checked : true,
-      rtlLayout: (qs(form, nameSel(RTL_FIELD) + ":checked") || {}).value || "right"
+      rtlLayout: (qs(form, nameSel(RTL_FIELD) + ":checked") || {}).value || "left"
     };
   }
 
@@ -441,7 +441,7 @@
     if (fallback) fallback.value = d.fallback_country || "eg";
     var geo = qs(form, nameSel(GEO_FIELD));
     if (geo) geo.checked = d.geo_lookup === undefined ? true : !!d.geo_lookup;
-    var rtlVal = d.rtl_layout === "left" ? "left" : "right";
+    var rtlVal = d.rtl_layout === "right" ? "right" : "left";
     qsa(form, nameSel(RTL_FIELD)).forEach(function (r) { r.checked = r.value === rtlVal; });
 
     qsa(form, "[data-search]").forEach(function (s) { s.value = ""; });

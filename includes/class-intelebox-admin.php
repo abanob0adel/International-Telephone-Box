@@ -290,13 +290,13 @@ class Intelebox_Admin
                 <fieldset class="intelebox-fieldset">
                     <legend class="intelebox-label"><?php esc_html_e( 'Country box on right-to-left sites', 'international-telephone-box' ); ?></legend>
                     <div class="intelebox-segmented" role="radiogroup" aria-label="<?php esc_attr_e( 'Country box on right-to-left sites', 'international-telephone-box' ); ?>">
-                        <input type="radio" class="intelebox-segmented__input" name="intelebox_settings[rtl_layout]" id="intelebox-rtl-right" value="right" <?php checked( $rtl, 'right' ); ?>>
-                        <label class="intelebox-segmented__label" for="intelebox-rtl-right"><?php esc_html_e( 'Right', 'international-telephone-box' ); ?></label>
-
                         <input type="radio" class="intelebox-segmented__input" name="intelebox_settings[rtl_layout]" id="intelebox-rtl-left" value="left" <?php checked( $rtl, 'left' ); ?>>
                         <label class="intelebox-segmented__label" for="intelebox-rtl-left"><?php esc_html_e( 'Left', 'international-telephone-box' ); ?></label>
+
+                        <input type="radio" class="intelebox-segmented__input" name="intelebox_settings[rtl_layout]" id="intelebox-rtl-right" value="right" <?php checked( $rtl, 'right' ); ?>>
+                        <label class="intelebox-segmented__label" for="intelebox-rtl-right"><?php esc_html_e( 'Right', 'international-telephone-box' ); ?></label>
                     </div>
-                    <p class="intelebox-help"><?php esc_html_e( 'On Arabic and other right-to-left sites, the flag and dial code sit on the right of the field by default. Choose Left to keep them on the left. The number itself always reads left to right.', 'international-telephone-box' ); ?></p>
+                    <p class="intelebox-help"><?php esc_html_e( 'On Arabic and other right-to-left sites, the flag and dial code stay on the left by default, where the number starts: phone numbers always read left to right. Choose Right to move them to the right side of the field.', 'international-telephone-box' ); ?></p>
                 </fieldset>
             </div>
         </section>

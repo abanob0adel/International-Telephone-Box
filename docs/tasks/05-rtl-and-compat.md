@@ -99,6 +99,10 @@ Commit early on `release/1.4.0`. Do not push.
 
 ## Outcome
 
+**Default changed after user review (2026-11-30):** `rtl_layout` defaults to `left`. Phone numbers always read
+left to right, so on Arabic sites the country box stays on the left and typing starts from the left. `right` remains
+an option.
+
 Implemented in `public/js/intelebox-layout.js` (shared by the front end and the settings preview),
 `public/js/international-tel-box.js`, and `public/css/international-tel-box.css`, plus the `rtl_layout` setting.
 Also fixed, found while testing: phone fields that filled their row (WooCommerce, Gravity Forms) became narrower

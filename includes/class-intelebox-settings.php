@@ -66,8 +66,9 @@ class Intelebox_Settings
             'initial_country'    => 'auto',
             'fallback_country'   => self::FALLBACK_DEFAULT,
             'geo_lookup'         => true,
-            // Where the country box sits on right-to-left pages: `right` or `left`.
-            'rtl_layout'         => 'right',
+            // Where the country box sits on right-to-left pages: `left` (like the
+            // number itself, which always reads left to right) or `right`.
+            'rtl_layout'         => 'left',
             // WooCommerce integration (section only rendered when WooCommerce is active).
             'wc_validate'        => true,
             'wc_sync_country'    => true,
@@ -249,7 +250,7 @@ class Intelebox_Settings
             'initial_country'     => $initial_country,
             'fallback_country'    => $fallback_country,
             'geo_lookup'          => $geo_lookup,
-            'rtl_layout'          => ( isset( $input['rtl_layout'] ) && 'left' === $input['rtl_layout'] ) ? 'left' : 'right',
+            'rtl_layout'          => ( isset( $input['rtl_layout'] ) && 'right' === $input['rtl_layout'] ) ? 'right' : 'left',
             'wc_validate'         => self::sanitize_toggle( $input, 'wc_validate', $current, $defaults ),
             'wc_sync_country'     => self::sanitize_toggle( $input, 'wc_sync_country', $current, $defaults ),
             'wc_shipping_phone'   => self::sanitize_toggle( $input, 'wc_shipping_phone', $current, $defaults ),

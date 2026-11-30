@@ -68,7 +68,7 @@ function initializeInternationalTelephoneBox(context = document) {
     return true;
   })();
 
-  const RTL_LAYOUT = config.rtlLayout === "left" ? "left" : "right";
+  const RTL_LAYOUT = config.rtlLayout === "right" ? "right" : "left";
 
   if (typeof window.intlTelInput !== "function") return;
 
