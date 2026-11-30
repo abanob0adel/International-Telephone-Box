@@ -113,12 +113,14 @@ class Intelebox_Admin
             INTELEBOX_INTL_TEL_INPUT_VERSION
         );
 
-        // The bundled 2x sprite is renamed from flags@2x.webp (WordPress.org does
-        // not allow "@" in file names). The front end fixes this path in
-        // international-tel-box.css, which is not loaded here.
-        wp_add_inline_style(
-            'intl-tel-input',
-            ':root{--iti-path-flags-2x:url("' . esc_url( INTELEBOX_PLUGIN_URL . 'public/img/flags-2x.webp' ) . '");}'
+        // The front-end stylesheet, so the preview looks like the real field. It
+        // also points the 2x flag sprite at flags-2x.webp (WordPress.org does not
+        // allow "@" in file names).
+        wp_enqueue_style(
+            'international-telephone-box',
+            INTELEBOX_PLUGIN_URL . 'public/css/international-tel-box.css',
+            array( 'intl-tel-input' ),
+            INTELEBOX_VERSION
         );
 
         wp_enqueue_style(
@@ -136,10 +138,12 @@ class Intelebox_Admin
             true
         );
 
+        Intelebox_Main::register_layout_script();
+
         wp_enqueue_script(
             'intelebox-admin',
             INTELEBOX_PLUGIN_URL . 'public/admin/js/admin.js',
-            array( 'intl-tel-input' ),
+            array( 'intl-tel-input', 'intelebox-layout' ),
             INTELEBOX_VERSION,
             true
         );
@@ -206,6 +210,7 @@ class Intelebox_Admin
         $initial   = $settings['initial_country'];
         $fallback  = $settings['fallback_country'];
         $geo       = $settings['geo_lookup'];
+        $rtl       = $settings['rtl_layout'];
 
         $mode_help = array(
             'all'     => __( 'Visitors can pick any country.', 'international-telephone-box' ),
@@ -280,6 +285,18 @@ class Intelebox_Admin
                             ?>
                         </div>
                     </div>
+                </fieldset>
+
+                <fieldset class="intelebox-fieldset">
+                    <legend class="intelebox-label"><?php esc_html_e( 'Country box on right-to-left sites', 'international-telephone-box' ); ?></legend>
+                    <div class="intelebox-segmented" role="radiogroup" aria-label="<?php esc_attr_e( 'Country box on right-to-left sites', 'international-telephone-box' ); ?>">
+                        <input type="radio" class="intelebox-segmented__input" name="intelebox_settings[rtl_layout]" id="intelebox-rtl-left" value="left" <?php checked( $rtl, 'left' ); ?>>
+                        <label class="intelebox-segmented__label" for="intelebox-rtl-left"><?php esc_html_e( 'Left', 'international-telephone-box' ); ?></label>
+
+                        <input type="radio" class="intelebox-segmented__input" name="intelebox_settings[rtl_layout]" id="intelebox-rtl-right" value="right" <?php checked( $rtl, 'right' ); ?>>
+                        <label class="intelebox-segmented__label" for="intelebox-rtl-right"><?php esc_html_e( 'Right', 'international-telephone-box' ); ?></label>
+                    </div>
+                    <p class="intelebox-help"><?php esc_html_e( 'On Arabic and other right-to-left sites, the flag and dial code stay on the left by default, where the number starts: phone numbers always read left to right. Choose Right to move them to the right side of the field.', 'international-telephone-box' ); ?></p>
                 </fieldset>
             </div>
         </section>
@@ -367,6 +384,14 @@ class Intelebox_Admin
                 </p>
             </div>
         </section>
+
+        <?php
+        /**
+         * Settings sections added by integrations (e.g. WooCommerce). Each one
+         * hooks in only when its plugin is active.
+         */
+        do_action( 'intelebox_settings_sections' );
+        ?>
 
         <!-- ============================= Preview ============================= -->
         <section class="intelebox-section" aria-labelledby="intelebox-heading-preview">

@@ -34,6 +34,23 @@ class Intelebox_Main
         add_action('wp_enqueue_scripts', array($this, 'enqueue_public_scripts'));
         add_action('wp_enqueue_scripts', array($this, 'enqueue_public_styles'));
         add_shortcode('intelebox_input', array($this, 'render_tel_box'));
+        add_action('plugins_loaded', array($this, 'maybe_load_woocommerce'), 20);
+    }
+
+    /**
+     * Load the WooCommerce integration only when WooCommerce is active.
+     *
+     * The integration file is not even required otherwise.
+     */
+    public function maybe_load_woocommerce()
+    {
+        if ( ! class_exists( 'WooCommerce' ) ) {
+            return;
+        }
+
+        require_once INTELEBOX_PLUGIN_DIR . 'includes/integrations/class-intelebox-woocommerce.php';
+
+        new \International_Telephone_Box\Integrations\Intelebox_WooCommerce();
     }
 
     /**
@@ -74,10 +91,12 @@ class Intelebox_Main
             true
         );
 
+        self::register_layout_script();
+
         wp_enqueue_script(
             'international-telephone-box',
             INTELEBOX_PLUGIN_URL . 'public/js/international-tel-box.js',
-            array('intl-tel-input'),
+            array('intl-tel-input', 'intelebox-layout'),
             INTELEBOX_VERSION,
             true
         );
@@ -87,6 +106,20 @@ class Intelebox_Main
             'international-telephone-box',
             'window.inteleboxConfig = ' . wp_json_encode( self::public_config() ) . ';',
             'before'
+        );
+    }
+
+    /**
+     * Register the layout helper shared by the front end and the settings preview.
+     */
+    public static function register_layout_script()
+    {
+        wp_register_script(
+            'intelebox-layout',
+            INTELEBOX_PLUGIN_URL . 'public/js/intelebox-layout.js',
+            array(),
+            INTELEBOX_VERSION,
+            true
         );
     }
 
@@ -111,6 +144,7 @@ class Intelebox_Main
             'initialCountry'  => $settings['initial_country'],
             'fallbackCountry' => $settings['fallback_country'],
             'geoLookup'       => (bool) $settings['geo_lookup'],
+            'rtlLayout'       => $settings['rtl_layout'],
         );
     }
 

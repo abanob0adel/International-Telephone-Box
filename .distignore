@@ -11,10 +11,11 @@
 AGENTS.md
 CLAUDE.md
 ROADMAP.md
-composer.json
-composer.lock
+composer.*
 package.json
 package-lock.json
 phpcs.xml.dist
+phpunit.xml*
+.phpunit.cache
 .DS_Store
 /tools

@@ -66,6 +66,13 @@ class Intelebox_Settings
             'initial_country'    => 'auto',
             'fallback_country'   => self::FALLBACK_DEFAULT,
             'geo_lookup'         => true,
+            // Where the country box sits on right-to-left pages: `left` (like the
+            // number itself, which always reads left to right) or `right`.
+            'rtl_layout'         => 'left',
+            // WooCommerce integration (section only rendered when WooCommerce is active).
+            'wc_validate'        => true,
+            'wc_sync_country'    => true,
+            'wc_shipping_phone'  => true,
         );
     }
 
@@ -178,24 +185,8 @@ class Intelebox_Settings
             }
         }
 
-        // The set of countries actually offered.
-        if ( 'include' === $mode ) {
-            $offered = $selected;
-        } elseif ( 'exclude' === $mode ) {
-            $offered = array_values( array_diff( $valid_codes, $selected ) );
-        } else {
-            $offered = $valid_codes;
-        }
-
-        // Offered list in alphabetical (English name) order, per `countries.php`.
-        $offered_alpha = array_values(
-            array_filter(
-                $valid_codes,
-                static function ( $code ) use ( $offered ) {
-                    return in_array( $code, $offered, true );
-                }
-            )
-        );
+        // The set of countries actually offered, in alphabetical (English name) order.
+        $offered = self::offered( $mode, $selected );
 
         // Preferred countries: valid, offered, ordered, de-duplicated, capped.
         $preferred = self::sanitize_code_list(
@@ -221,7 +212,7 @@ class Intelebox_Settings
             $fallback_raw = $defaults['fallback_country'];
         }
         if ( ! in_array( $fallback_raw, $offered, true ) ) {
-            $fallback_country = self::first_offered( $preferred, $offered_alpha );
+            $fallback_country = self::first_offered( $preferred, $offered );
         } else {
             $fallback_country = $fallback_raw;
         }
@@ -236,7 +227,7 @@ class Intelebox_Settings
                 $initial_code = '';
             }
             if ( '' === $initial_code ) {
-                $initial_country = self::first_offered( $preferred, $offered_alpha );
+                $initial_country = self::first_offered( $preferred, $offered );
             } else {
                 $initial_country = $initial_code;
             }
@@ -247,6 +238,11 @@ class Intelebox_Settings
             array_key_exists( 'geo_lookup', $input ) ? $input['geo_lookup'] : false
         );
 
+        // WooCommerce toggles. Currently stored values are re-applied when a
+        // key is absent (e.g. the section is not rendered), never reset.
+        $current = get_option( self::OPTION_NAME, array() );
+        $current = is_array( $current ) ? $current : array();
+
         return array(
             'country_mode'        => $mode,
             'countries'           => $selected,
@@ -254,23 +250,50 @@ class Intelebox_Settings
             'initial_country'     => $initial_country,
             'fallback_country'    => $fallback_country,
             'geo_lookup'          => $geo_lookup,
+            'rtl_layout'          => ( isset( $input['rtl_layout'] ) && 'right' === $input['rtl_layout'] ) ? 'right' : 'left',
+            'wc_validate'         => self::sanitize_toggle( $input, 'wc_validate', $current, $defaults ),
+            'wc_sync_country'     => self::sanitize_toggle( $input, 'wc_sync_country', $current, $defaults ),
+            'wc_shipping_phone'   => self::sanitize_toggle( $input, 'wc_shipping_phone', $current, $defaults ),
         );
+    }
+
+    /**
+     * Countries offered for a mode and selection, in `countries.php` (alphabetical) order.
+     *
+     * The single source of truth for "which countries may visitors use", shared by
+     * the sanitizer and `Intelebox_Validator`. `il` is never included.
+     *
+     * @param string $mode     `all` | `include` | `exclude`.
+     * @param array  $selected Lower-case ISO2 codes chosen for include/exclude.
+     * @return array
+     */
+    public static function offered( string $mode, array $selected ): array
+    {
+        $valid_codes = array_keys( self::countries() );
+
+        if ( 'include' === $mode ) {
+            return array_values( array_intersect( $valid_codes, $selected ) );
+        }
+        if ( 'exclude' === $mode ) {
+            return array_values( array_diff( $valid_codes, $selected ) );
+        }
+        return $valid_codes;
     }
 
     /**
      * Preferred first, else first offered alphabetically, else a safe default.
      *
-     * @param array $preferred     Filtered preferred codes.
-     * @param array $offered_alpha Offered codes in alphabetical order.
+     * @param array $preferred Filtered preferred codes.
+     * @param array $offered   Offered codes in alphabetical order.
      * @return string
      */
-    private static function first_offered( array $preferred, array $offered_alpha ): string
+    private static function first_offered( array $preferred, array $offered ): string
     {
         if ( ! empty( $preferred ) ) {
             return $preferred[0];
         }
-        if ( ! empty( $offered_alpha ) ) {
-            return $offered_alpha[0];
+        if ( ! empty( $offered ) ) {
+            return $offered[0];
         }
         return self::FALLBACK_DEFAULT;
     }
@@ -344,5 +367,28 @@ class Intelebox_Settings
             return $value;
         }
         return filter_var( $value, FILTER_VALIDATE_BOOLEAN );
+    }
+
+    /**
+     * Sanitize a boolean toggle that may not have been submitted.
+     *
+     * Priority: submitted value, then currently stored value, then the
+     * default. Keeps stored values intact when the control is not rendered.
+     *
+     * @param array  $input    Sanitizer input.
+     * @param string $key      Settings key.
+     * @param array  $current  Currently stored option value.
+     * @param array  $defaults Defaults for every key.
+     * @return bool
+     */
+    private static function sanitize_toggle( array $input, string $key, array $current, array $defaults ): bool
+    {
+        if ( array_key_exists( $key, $input ) ) {
+            return self::sanitize_bool( $input[ $key ] );
+        }
+        if ( array_key_exists( $key, $current ) ) {
+            return self::sanitize_bool( $current[ $key ] );
+        }
+        return ! empty( $defaults[ $key ] );
     }
 }

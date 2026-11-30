@@ -41,24 +41,27 @@
   box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
 }
 
+/* Everything below targets .intelebox-iti, the class this plugin gives its own
+   fields and lists, so other plugins' copies of intl-tel-input are untouched. */
+
 /* Keep the country list above theme headers and Elementor popups. */
-.iti--detached-country-selector,
-.iti .iti__country-selector {
+.intelebox-iti.iti--detached-country-selector,
+.intelebox-iti .iti__country-selector {
   z-index: 2147483647 !important;
 }
 
 /* Keep the field inside narrow containers: the dial code padding is added
    to inputs sized by their size attribute (e.g. Contact Form 7). */
-.iti,
-.iti input.iti__tel-input {
+.intelebox-iti,
+.intelebox-iti input.iti__tel-input {
   max-width: 100%;
 }
 
 /* Fix Style forms: the selected country is a <button> since intl-tel-input
    v21, so undo the button styles that themes and form plugins add. */
-.iti button.iti__selected-country,
-.iti button.iti__selected-country:hover,
-.iti button.iti__selected-country:focus {
+.intelebox-iti button.iti__selected-country,
+.intelebox-iti button.iti__selected-country:hover,
+.intelebox-iti button.iti__selected-country:focus {
   width: auto;
   min-width: 0;
   min-height: 0;
@@ -74,4 +77,47 @@
   letter-spacing: normal;
   line-height: inherit;
   text-transform: none;
+}
+
+/* Fields that filled their row before being enhanced stay full width. */
+.intelebox-iti.intelebox-iti--full {
+  display: block;
+  width: 100%;
+}
+
+/* WooCommerce Checkout block: move the floating label off the country box.
+   The width is set by intelebox-layout.js (0 when they sit on opposite sides). */
+.wc-block-components-text-input:has(.intelebox-iti) > label {
+  margin-inline-start: var(--intelebox-box-width, 0px);
+}
+
+/* Right-to-left sites (setting "Country box on RTL sites: right"): put the
+   country box on the right, flag at the outer edge. intl-tel-input forces its
+   container to LTR and positions with physical left/right, so mirror that here.
+   The digits stay LTR, aligned next to the box. */
+.intelebox-rtl .iti__country-container {
+  left: auto;
+  right: 0;
+}
+.intelebox-rtl .iti__selected-country,
+.intelebox-rtl .iti__selected-country-primary {
+  flex-direction: row-reverse;
+}
+.intelebox-rtl .iti__selected-country-primary {
+  padding: 0 var(--iti-spacer-horizontal) 0 var(--iti-arrow-padding);
+}
+.intelebox-rtl .iti__selected-dial-code {
+  margin-left: 0;
+  margin-right: 4px;
+}
+.intelebox-rtl .iti__arrow {
+  margin-left: 0;
+  margin-right: var(--iti-arrow-padding);
+}
+.intelebox-rtl.iti--inline-country-selector:not(.iti--detached-country-selector) .iti__country-selector {
+  left: auto;
+  right: 0;
+}
+.intelebox-rtl input.iti__tel-input {
+  text-align: right;
 }

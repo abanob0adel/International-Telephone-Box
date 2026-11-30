@@ -6,6 +6,10 @@ function isVisible(el) {
   return s.display !== "none" && s.visibility !== "hidden" && s.opacity !== "0";
 }
 
+// Inputs this script enhanced. Copies of our markup carry the same classes and
+// attributes, so only this set tells a live field from a copied one.
+const inteleboxEnhanced = new WeakSet();
+
 function initializeInternationalTelephoneBox(context = document) {
   // Site settings, injected as JSON by wp_add_inline_script. Defaults match 1.2.0.
   const config =
@@ -64,15 +68,41 @@ function initializeInternationalTelephoneBox(context = document) {
     return true;
   })();
 
+  const RTL_LAYOUT = config.rtlLayout === "right" ? "right" : "left";
+
   if (typeof window.intlTelInput !== "function") return;
+
+  // Markup left over from a copy of a field we enhanced (e.g. Gravity Forms
+  // copies its AJAX response into the page): unwrap it, then enhance once.
+  context.querySelectorAll(".phone-input-wrapper").forEach(function (wrapper) {
+    const input = wrapper.querySelector('input[type="tel"]');
+    if (input && !inteleboxEnhanced.has(input)) {
+      wrapper.replaceWith(input);
+      input.classList.remove("iti-initialized", "iti__tel-input");
+      input.removeAttribute("data-intl-tel-input-id");
+      input.style.paddingLeft = input.style.paddingRight = "";
+    }
+  });
 
   const candidates = context.querySelectorAll(
     'input[type="tel"]:not(.iti-initialized)'
   );
-  const phoneInputs = Array.from(candidates).filter(isVisible);
+  const phoneInputs = Array.from(candidates).filter(function (input) {
+    // Leave fields that another copy of intl-tel-input already handles,
+    // e.g. the phone fields some form plugins ship.
+    const ownedByOther =
+      input.closest(".iti") || input.hasAttribute("data-intl-tel-input-id");
+    return isVisible(input) && !ownedByOther;
+  });
 
   phoneInputs.forEach(function (phoneInput) {
     phoneInput.classList.add("iti-initialized");
+    inteleboxEnhanced.add(phoneInput);
+
+    // intl-tel-input's container shrinks to fit, so a field that filled its
+    // row (WooCommerce, Gravity Forms) would get narrower. Keep it full width.
+    const fullWidth =
+      phoneInput.offsetWidth >= phoneInput.parentElement.clientWidth - 4;
 
     const wrapper = document.createElement("div");
     wrapper.className = "phone-input-wrapper";
@@ -101,8 +131,6 @@ function initializeInternationalTelephoneBox(context = document) {
       numberDisplayFormat: "INTERNATIONAL",
       // v17: autoPlaceholder "aggressive".
       placeholderNumberPolicy: "AGGRESSIVE",
-      // v17: dropdownContainer.
-      dropdownParent: phoneInput.ownerDocument.body,
       // v17: allowDropdown true. v17 always used an inline dropdown, never
       // the fullscreen popup that "AUTO" picks on narrow screens.
       countrySelectorMode: "DROPDOWN",
@@ -143,7 +171,21 @@ function initializeInternationalTelephoneBox(context = document) {
       itiOptions.initialCountry = FALLBACK_COUNTRY;
     }
 
+    Object.assign(itiOptions, window.inteleboxLayout.options(phoneInput, RTL_LAYOUT));
+
     const iti = window.intlTelInput(phoneInput, itiOptions);
+    if (fullWidth) {
+      phoneInput.closest(".iti").classList.add("intelebox-iti--full");
+    }
+    if (phoneInput.closest(".intelebox-rtl")) {
+      window.inteleboxLayout.mirrorPadding(phoneInput);
+    }
+    window.inteleboxLayout.clearFloatingLabel(phoneInput);
+
+    // Let integrations (e.g. WooCommerce) react once intl-tel-input is ready.
+    document.dispatchEvent(
+      new CustomEvent("intelebox:init", { detail: { input: phoneInput, iti } })
+    );
 
     function isBlockedNumber(num) {
       return BLOCKED_DIALS.some((d) => num.startsWith(d));
@@ -172,6 +214,10 @@ function initializeInternationalTelephoneBox(context = document) {
         phoneInput.classList.remove("error");
         phoneInput.value = full;
       }
+      // Integrations (e.g. the WooCommerce Checkout block) act on the final value.
+      phoneInput.dispatchEvent(
+        new CustomEvent("intelebox:validated", { detail: { valid: full !== null } })
+      );
     });
 
     const form = phoneInput.closest("form");
@@ -195,25 +241,16 @@ function initInVisiblePopups() {
   });
 }
 
-function initializeInsideIframes() {
-  document.querySelectorAll("iframe").forEach((iframe) => {
-    try {
-      const d = iframe.contentDocument || iframe.contentWindow.document;
-      if (!d) return;
-      const hasTel = d.querySelector('input[type="tel"]:not(.iti-initialized)');
-      if (hasTel) initializeInternationalTelephoneBox(d);
-    } catch (e) {}
-  });
-}
-
 function startInternationalTelephoneBox() {
+  // Fields inside iframes are not enhanced from here: a page in an iframe
+  // loads its own copy of this script if it needs one. Enhancing them from the
+  // parent broke Gravity Forms AJAX forms, which render inside a hidden iframe
+  // and copy the result into the page.
   initializeInternationalTelephoneBox();
-  initializeInsideIframes();
 
   const observer = new MutationObserver(() => {
     initializeInternationalTelephoneBox();
     initInVisiblePopups();
-    initializeInsideIframes();
   });
 
   observer.observe(document.body, {
@@ -227,10 +264,7 @@ function startInternationalTelephoneBox() {
   // of this script, so only listen when the site already loads it.
   if (window.jQuery) {
     window.jQuery(document).on("elementor/popup/show", function () {
-      setTimeout(() => {
-        initInVisiblePopups();
-        initializeInsideIframes();
-      }, 400);
+      setTimeout(initInVisiblePopups, 400);
     });
   }
 }

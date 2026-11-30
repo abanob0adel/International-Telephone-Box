@@ -34,6 +34,23 @@ Settings → International Telephone Box: choose which countries are offered (al
 and fallback country, preferred countries, and an IP-lookup toggle. The admin UI follows `docs/DESIGN-SYSTEM.md`
 (the abanob.co look). Task: `docs/tasks/03-settings-page-1.3.0.md`.
 
+## Release 1.4.0: WooCommerce (next)
+
+Server-side validation for any integration, then WooCommerce first, because the phone on an order affects delivery and
+WhatsApp/SMS. Three tasks, run in order:
+
+1. `docs/tasks/04a-validator-service.md`: `Intelebox_Validator` on libphonenumber-lite, prefixed with Strauss. It needs PHP 8.1+;
+   on older PHP it degrades to today's browser-only checks.
+2. `docs/tasks/04b-woocommerce-classic.md`: classic checkout and My Account. Server validation, E.164 saved on the order,
+   and the phone country follows the billing country.
+3. `docs/tasks/04c-woocommerce-blocks.md`: the Checkout block (React and the Store API). It syncs with `wc/store/cart`, shows
+   inline errors through `wc/store/validation`, and validates on the server with `woocommerce_checkout_validate_order_before_payment`.
+
+Competitors on WordPress.org already validate WooCommerce phones. Ours stands out through the billing-country sync, one
+settings page shared with every form, privacy by default, and Arabic/RTL.
+
+After 1.4.0: Contact Form 7, then Elementor Forms, then WPForms / Gravity Forms. Each reuses `Intelebox_Validator`.
+
 ## Release 2.0.0: foundation and settings
 
 - **Tooling**: composer, PHPCS + WPCS, PHPStan, `@wordpress/env`, Plugin Check, and GitHub Actions on every PR.
