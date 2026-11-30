@@ -27,7 +27,9 @@
     {
       "step": "setSiteOptions",
       "options": {
-        "woocommerce_checkout_phone_field": "required"
+        "woocommerce_checkout_phone_field": "required",
+        "woocommerce_checkout_company_field": "hidden",
+        "woocommerce_checkout_address_2_field": "optional"
       }
     }
   ]
