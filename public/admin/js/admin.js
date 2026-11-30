@@ -47,6 +47,7 @@
   var INITIAL_FIELD = "intelebox_settings[initial_country]";
   var FALLBACK_FIELD = "intelebox_settings[fallback_country]";
   var GEO_FIELD = "intelebox_settings[geo_lookup]";
+  var RTL_FIELD = "intelebox_settings[rtl_layout]";
 
   var ALWAYS_EXCLUDED = ["il"];
   var MODES = ["all", "include", "exclude"];
@@ -348,7 +349,8 @@
       preferred: preferred,
       initial: initialEl ? initialEl.value : "auto",
       fallback: fallbackEl ? fallbackEl.value : "eg",
-      geo: geoEl ? !!geoEl.checked : true
+      geo: geoEl ? !!geoEl.checked : true,
+      rtlLayout: (qs(form, nameSel(RTL_FIELD) + ":checked") || {}).value || "right"
     };
   }
 
@@ -388,7 +390,8 @@
       onlyCountries: state.mode === "include" ? offered.slice() : [],
       excludeCountries: excludeCountries,
       countryOrder: preferred,
-      initialCountry: initial
+      initialCountry: initial,
+      rtlLayout: state.rtlLayout
     };
   }
 
@@ -410,13 +413,13 @@
     var opts = Object.assign({}, SHARED_ITI_OPTIONS, {
       countryOrder: cfg.countryOrder,
       excludeCountries: cfg.excludeCountries,
-      initialCountry: cfg.initialCountry,
-      dropdownParent: document.body
-    });
+      initialCountry: cfg.initialCountry
+    }, window.inteleboxLayout.options(previewInput, cfg.rtlLayout));
     if (cfg.onlyCountries.length) opts.onlyCountries = cfg.onlyCountries;
 
     // Never pass initialCountryLookup here; preview never contacts ipapi.co.
     previewIti = window.intlTelInput(previewInput, opts);
+    window.inteleboxLayout.mirrorPadding(previewInput);
   }
 
   // ------------------------------------------------------------------ reset
@@ -438,6 +441,8 @@
     if (fallback) fallback.value = d.fallback_country || "eg";
     var geo = qs(form, nameSel(GEO_FIELD));
     if (geo) geo.checked = d.geo_lookup === undefined ? true : !!d.geo_lookup;
+    var rtlVal = d.rtl_layout === "left" ? "left" : "right";
+    qsa(form, nameSel(RTL_FIELD)).forEach(function (r) { r.checked = r.value === rtlVal; });
 
     qsa(form, "[data-search]").forEach(function (s) { s.value = ""; });
 

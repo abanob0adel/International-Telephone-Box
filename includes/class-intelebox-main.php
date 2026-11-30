@@ -91,10 +91,12 @@ class Intelebox_Main
             true
         );
 
+        self::register_layout_script();
+
         wp_enqueue_script(
             'international-telephone-box',
             INTELEBOX_PLUGIN_URL . 'public/js/international-tel-box.js',
-            array('intl-tel-input'),
+            array('intl-tel-input', 'intelebox-layout'),
             INTELEBOX_VERSION,
             true
         );
@@ -104,6 +106,20 @@ class Intelebox_Main
             'international-telephone-box',
             'window.inteleboxConfig = ' . wp_json_encode( self::public_config() ) . ';',
             'before'
+        );
+    }
+
+    /**
+     * Register the layout helper shared by the front end and the settings preview.
+     */
+    public static function register_layout_script()
+    {
+        wp_register_script(
+            'intelebox-layout',
+            INTELEBOX_PLUGIN_URL . 'public/js/intelebox-layout.js',
+            array(),
+            INTELEBOX_VERSION,
+            true
         );
     }
 
@@ -128,6 +144,7 @@ class Intelebox_Main
             'initialCountry'  => $settings['initial_country'],
             'fallbackCountry' => $settings['fallback_country'],
             'geoLookup'       => (bool) $settings['geo_lookup'],
+            'rtlLayout'       => $settings['rtl_layout'],
         );
     }
 

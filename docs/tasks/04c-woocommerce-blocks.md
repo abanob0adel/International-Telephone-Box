@@ -45,7 +45,9 @@ Enqueue it only on pages where `has_block( 'woocommerce/checkout' )`. Dependenci
   - Add a "WooCommerce" description section: classic and block checkout, server validation, E.164 saved on orders,
     phone country follows billing country, and the requirement of PHP 8.1+ for server validation.
   - Add a FAQ entry: "Does it work with the WooCommerce Checkout block?"
-  - Add the 1.4.0 changelog and upgrade notice.
+  - Add the 1.4.0 changelog and upgrade notice. Include task 05: Arabic/RTL layout (country box on the right, setting to
+    keep it on the left), country names in the site language, the Gravity Forms duplicate-field fix, full-width fields,
+    and other plugins' phone fields left untouched.
   - Add `woocommerce` to Tags (max 5 tags: replace `formatting`).
   - Add libphonenumber to Included Libraries (Apache-2.0, which is GPLv3-compatible).
 - Add `WC tested up to:` and `WC requires at least:` headers to the plugin file (use the version tested in Playground).

@@ -1,6 +1,6 @@
 # Task 05: RTL layout and compatibility with other form plugins (ships in 1.4.0)
 
-Branch: `release/1.4.0` · Implementer: opencode · Reviewer: Claude
+Branch: `release/1.4.0` · Implemented by Claude (opencode lost its network connection twice) · **Done**
 
 Two user reports from real Arabic sites:
 1. **RTL:** the country box sits on the **left** of the field and the dropdown opens from the left edge, spilling past
@@ -96,3 +96,13 @@ Use the WooCommerce blueprint plus `{ "step": "setSiteLanguage", "language": "ar
 - [ ] `php -l`, `node --check` and `composer test` pass. No version bump.
 
 Commit early on `release/1.4.0`. Do not push.
+
+## Outcome
+
+Implemented in `public/js/intelebox-layout.js` (shared by the front end and the settings preview),
+`public/js/international-tel-box.js`, and `public/css/international-tel-box.css`, plus the `rtl_layout` setting.
+Also fixed, found while testing: phone fields that filled their row (WooCommerce, Gravity Forms) became narrower
+after enhancement, and the WooCommerce Checkout block's floating label sat under the country box.
+
+Known limitation: with Arabic country names, the list search matches Arabic names, dial codes and ISO codes ("eg"),
+but not English names. That is intl-tel-input's search, which only matches the names it displays.

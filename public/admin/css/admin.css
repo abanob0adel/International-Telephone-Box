@@ -238,7 +238,7 @@ body.settings_page_intelebox-settings #wpbody-content {
 }
 
 .intelebox-admin .intelebox-select:dir(rtl) {
-    background-position: calc(0% + 14px) 50%, calc(0% + 8px) 50%;
+    background-position: 8px 50%, 14px 50%;
 }
 
 .intelebox-admin .intelebox-search {
