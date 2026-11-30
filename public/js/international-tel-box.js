@@ -214,6 +214,10 @@ function initializeInternationalTelephoneBox(context = document) {
         phoneInput.classList.remove("error");
         phoneInput.value = full;
       }
+      // Integrations (e.g. the WooCommerce Checkout block) act on the final value.
+      phoneInput.dispatchEvent(
+        new CustomEvent("intelebox:validated", { detail: { valid: full !== null } })
+      );
     });
 
     const form = phoneInput.closest("form");

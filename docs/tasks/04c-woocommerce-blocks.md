@@ -1,6 +1,7 @@
 # Task 04c: WooCommerce, Checkout Block (release 1.4.0, part 3 of 3)
 
-Branch: `release/1.4.0`, after 04b · Implementer: opencode · Reviewer: Claude
+Branch: `release/1.4.0`, after 04b · Implemented by Claude after a user report (the block checkout always showed
+"Please enter a valid phone") · **Done except section 3 (version, readme)**
 
 The Checkout **block** is a React app. Its inputs are controlled components backed by `@wordpress/data` stores. If a
 script writes `input.value = '+20…'`, React overwrites it on the next render and the store never sees the change. On
@@ -60,3 +61,21 @@ Enqueue it only on pages where `has_block( 'woocommerce/checkout' )`. Dependenci
 - [ ] Toggling "Use same address for billing" and moving between checkout steps doesn't duplicate flags or lose the number.
 - [ ] Classic checkout (04b) still passes all its checks.
 - [ ] Versions are 1.4.0. `php -l` and `node --check` are clean. Report the verified store, action and hook names.
+
+## Outcome (verified in WooCommerce 11.3.1)
+
+- Names confirmed in the installed source: `wc/store/cart` `setBillingAddress` / `setShippingAddress`,
+  `wc/store/validation` `setValidationErrors` / `clearValidationError` (key `billing_phone`), PHP
+  `woocommerce_checkout_validate_order_before_payment( $order, $errors )` (Store API, since 9.9) and
+  `woocommerce_store_api_checkout_update_order_from_request( $order, $request )`.
+- Root cause of the report: intl-tel-input rewrites the value while formatting, which React's value tracker takes for
+  its own write, so `onChange` never fires and the store stays empty. React then re-renders the field empty and the
+  block reports it as missing. `woocommerce-blocks.js` now pushes the field's value into the store on every input,
+  country change and validation (the main script fires `intelebox:validated` after it writes the E.164 number on blur).
+  The store always equals the field, so React never overwrites it.
+- Block themes render the Checkout block from the template, not the page content, so `has_block()` misses it. A
+  checkout page without the `[woocommerce_checkout]` shortcode is treated as the block checkout.
+- When the shipping phone is a copy of the billing phone, the error is reported once.
+- Tests: Arabic site, DPR 2: a valid number reaches the store and the order as `+201012345678`; an invalid one shows our
+  message under the field and blocks the order; an invalid number pushed straight into the store is rejected by the
+  server. The classic checkout still normalises and rejects as before.

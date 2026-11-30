@@ -2,13 +2,12 @@
 /**
  * WooCommerce integration for International Telephone Box.
  *
- * Classic checkout (shortcode), My Account → Addresses, and the classic
- * phone fields. Loaded only when WooCommerce is active.
+ * Classic checkout (shortcode), the Checkout block (Store API), and
+ * My Account → Addresses. Loaded only when WooCommerce is active.
  *
  * Server-side validation uses `Intelebox_Validator`; on PHP < 8.1 the
  * validator reports `unavailable` and every hook here does nothing, so
- * checkout behaves exactly like 1.3.1. WooCommerce Blocks (Store API) are
- * task 04c and are not handled here.
+ * checkout behaves exactly like 1.3.1.
  *
  * @package International_Telephone_Box
  */
@@ -55,7 +54,11 @@ class Intelebox_WooCommerce
         add_filter( 'woocommerce_process_myaccount_field_billing_phone', array( $this, 'normalize_myaccount_billing_phone' ) );
         add_filter( 'woocommerce_process_myaccount_field_shipping_phone', array( $this, 'normalize_myaccount_shipping_phone' ) );
 
-        // Front end: classic checkout and My Account only, never blocks.
+        // Checkout block (Store API): normalise, then validate before payment.
+        add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( $this, 'normalize_block_order' ) );
+        add_action( 'woocommerce_checkout_validate_order_before_payment', array( $this, 'validate_block_order' ), 10, 2 );
+
+        // Front end: one script for classic checkout and My Account, one for the Checkout block.
         add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend' ) );
 
         // Settings page section (rendered only because WooCommerce is active).
@@ -165,6 +168,90 @@ class Intelebox_WooCommerce
         }
 
         return $data;
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* Checkout block (Store API)                                            */
+    /* --------------------------------------------------------------------- */
+
+    /**
+     * `woocommerce_store_api_checkout_update_order_from_request`: store valid
+     * phone numbers on the order in E.164.
+     *
+     * @param \WC_Order $order Order being placed.
+     */
+    public function normalize_block_order( $order )
+    {
+        foreach ( $this->block_phone_types() as $type ) {
+            $result = $this->check_order_phone( $order, $type );
+            // `empty` / `unavailable` (PHP < 8.1) keep the value as entered.
+            if ( $result['ok'] && '' === $result['code'] ) {
+                $order->{"set_{$type}_phone"}( $result['e164'] );
+            }
+        }
+    }
+
+    /**
+     * `woocommerce_checkout_validate_order_before_payment`: reject the order
+     * when a phone number is invalid or from a country that is not offered.
+     *
+     * @param \WC_Order  $order  Order being placed.
+     * @param \WP_Error $errors Errors shown to the shopper.
+     */
+    public function validate_block_order( $order, $errors )
+    {
+        if ( ! $this->wc_validate_enabled() ) {
+            return;
+        }
+
+        foreach ( $this->block_phone_types_to_validate( $order ) as $type ) {
+            $result = $this->check_order_phone( $order, $type );
+            if ( ! $result['ok'] ) {
+                $label = 'shipping' === $type ? $this->shipping_label() : $this->billing_label();
+                $errors->add( "intelebox_{$type}_phone", $label . ': ' . Intelebox_Validator::message( $result['code'] ) );
+            }
+        }
+    }
+
+    /**
+     * Address types whose phone the plugin handles on the Checkout block.
+     *
+     * @return string[]
+     */
+    private function block_phone_types(): array
+    {
+        return $this->wc_shipping_phone_enabled() ? array( 'billing', 'shipping' ) : array( 'billing' );
+    }
+
+    /**
+     * Address types whose phone to validate. When the shipping phone is a copy
+     * of the billing phone ("use same address"), report it once.
+     *
+     * @param \WC_Order $order Order.
+     * @return string[]
+     */
+    private function block_phone_types_to_validate( $order ): array
+    {
+        $types = $this->block_phone_types();
+        if ( in_array( 'shipping', $types, true ) && $order->get_shipping_phone() === $order->get_billing_phone() ) {
+            $types = array( 'billing' );
+        }
+        return $types;
+    }
+
+    /**
+     * Validate one of the order's phone numbers, using its address country as the hint.
+     *
+     * @param \WC_Order $order Order.
+     * @param string    $type  `billing` or `shipping`.
+     * @return array Result of `Intelebox_Validator::check()`.
+     */
+    private function check_order_phone( $order, string $type ): array
+    {
+        return Intelebox_Validator::check(
+            (string) $order->{"get_{$type}_phone"}(),
+            (string) $order->{"get_{$type}_country"}()
+        );
     }
 
     /* --------------------------------------------------------------------- */
@@ -281,6 +368,10 @@ class Intelebox_WooCommerce
      */
     public function enqueue_frontend()
     {
+        if ( $this->is_blocks_page() ) {
+            $this->enqueue_blocks();
+            return;
+        }
         if ( ! $this->is_classic_target_page() ) {
             return;
         }
@@ -302,47 +393,53 @@ class Intelebox_WooCommerce
     }
 
     /**
+     * Enqueue `woocommerce-blocks.js` on pages with the Checkout block.
+     */
+    private function enqueue_blocks()
+    {
+        wp_enqueue_script(
+            'intelebox-woocommerce-blocks',
+            INTELEBOX_PLUGIN_URL . 'public/js/integrations/woocommerce-blocks.js',
+            array( 'wp-data', 'international-telephone-box' ),
+            INTELEBOX_VERSION,
+            true
+        );
+
+        $settings = Intelebox_Settings::get();
+        wp_add_inline_script(
+            'intelebox-woocommerce-blocks',
+            'window.inteleboxWooCommerceBlocks = ' . wp_json_encode(
+                array(
+                    'validate'       => ! empty( $settings['wc_validate'] ),
+                    'invalidMessage' => Intelebox_Validator::message( 'invalid' ),
+                )
+            ) . ';',
+            'before'
+        );
+    }
+
+    /**
      * Whether this is a classic (non-blocks) checkout or My Account page.
      *
      * @return bool
      */
     private function is_classic_target_page(): bool
     {
-        $is_target = ( function_exists( 'is_checkout' ) && is_checkout() )
-            || ( function_exists( 'is_account_page' ) && is_account_page() );
-
-        if ( ! $is_target ) {
-            return false;
-        }
-
-        // Classic only: never on a blocks page.
-        return ! $this->is_blocks_page();
+        return ( is_checkout() || is_account_page() ) && ! $this->is_blocks_page();
     }
 
     /**
-     * Whether the current page uses WooCommerce blocks (e.g. Checkout block).
+     * Whether the current page is a checkout built with the Checkout block.
+     *
+     * Block themes render the block from the checkout template, not the page
+     * content, so look for the classic shortcode instead: a checkout page
+     * without it is the block checkout.
      *
      * @return bool
      */
     private function is_blocks_page(): bool
     {
-        if ( function_exists( 'has_block' ) && has_block( 'woocommerce/checkout' ) ) {
-            return true;
-        }
-
-        // WooCommerce can render the Checkout block on a shortcode/classic page;
-        // use its own detection when available.
-        $cart_checkout_utils = '\Automattic\WooCommerce\Blocks\Utils\CartCheckoutUtils';
-        if ( class_exists( $cart_checkout_utils ) ) {
-            if ( method_exists( $cart_checkout_utils, 'is_checkout_block' ) && $cart_checkout_utils::is_checkout_block() ) {
-                return true;
-            }
-            if ( method_exists( $cart_checkout_utils, 'is_checkout_block_default' ) && $cart_checkout_utils::is_checkout_block_default() ) {
-                return true;
-            }
-        }
-
-        return false;
+        return is_checkout() && ! wc_post_content_has_shortcode( 'woocommerce_checkout' );
     }
 
     /**
