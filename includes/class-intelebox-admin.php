@@ -25,19 +25,26 @@ class Intelebox_Admin
     const MENU_SLUG = 'intelebox-settings';
 
     /**
-     * Hook suffix returned by `add_options_page`.
-     *
-     * @var string
+     * Slug of the Appearance submenu page.
      */
-    private $hook_suffix = '';
+    const APPEARANCE_SLUG = 'intelebox-appearance';
+
+    /**
+     * Hook suffixes of the plugin's admin pages.
+     *
+     * @var string[]
+     */
+    private $hook_suffixes = array();
 
     /**
      * Register hooks. Only ever instantiated when `is_admin()`.
      */
     public function __construct()
     {
-        add_action( 'admin_menu', array( $this, 'add_settings_page' ) );
+        add_action( 'admin_menu', array( $this, 'add_menu' ) );
+        add_action( 'admin_init', array( $this, 'redirect_old_page' ) );
         add_action( 'admin_init', array( $this, 'register_settings' ) );
+        add_filter( 'admin_body_class', array( $this, 'add_body_class' ) );
         add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
         add_filter(
             'plugin_action_links_' . plugin_basename( INTELEBOX_PLUGIN_FILE ),
@@ -46,17 +53,75 @@ class Intelebox_Admin
     }
 
     /**
-     * Add the options page under Settings.
+     * Add the plugin's own top-level menu, "Phone Box", with one submenu per
+     * settings page. New sections are added here as submenus.
      */
-    public function add_settings_page()
+    public function add_menu()
     {
-        $this->hook_suffix = add_options_page(
+        $this->hook_suffixes[] = add_menu_page(
             __( 'International Telephone Box', 'international-telephone-box' ),
-            __( 'International Tel Box', 'international-telephone-box' ),
+            __( 'Phone Box', 'international-telephone-box' ),
+            'manage_options',
+            self::MENU_SLUG,
+            array( $this, 'render_settings_page' ),
+            'dashicons-phone',
+            58
+        );
+
+        // The first submenu repeats the parent slug, so it replaces the default
+        // "Phone Box" entry with "Countries".
+        $this->hook_suffixes[] = add_submenu_page(
+            self::MENU_SLUG,
+            __( 'Countries', 'international-telephone-box' ),
+            __( 'Countries', 'international-telephone-box' ),
             'manage_options',
             self::MENU_SLUG,
             array( $this, 'render_settings_page' )
         );
+
+        $this->hook_suffixes[] = add_submenu_page(
+            self::MENU_SLUG,
+            __( 'Appearance', 'international-telephone-box' ),
+            __( 'Appearance', 'international-telephone-box' ),
+            'manage_options',
+            self::APPEARANCE_SLUG,
+            array( $this, 'render_settings_page' )
+        );
+    }
+
+    /**
+     * Up to 1.5.0 the page lived under Settings. Send old links and bookmarks
+     * (options-general.php?page=intelebox-settings[&tab=appearance]) to the new menu.
+     */
+    public function redirect_old_page()
+    {
+        global $pagenow;
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only redirect, no data is written.
+        if ( 'options-general.php' !== $pagenow || ! isset( $_GET['page'] ) || self::MENU_SLUG !== $_GET['page'] ) {
+            return;
+        }
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only redirect, no data is written.
+        $is_appearance = isset( $_GET['tab'] ) && 'appearance' === $_GET['tab'];
+        wp_safe_redirect( admin_url( 'admin.php?page=' . ( $is_appearance ? self::APPEARANCE_SLUG : self::MENU_SLUG ) ) );
+        exit;
+    }
+
+    /**
+     * Mark the plugin's admin pages with a stable body class for admin.css.
+     * WordPress's own class for menu pages includes the translated menu title.
+     *
+     * @param string $classes Space-separated body classes.
+     * @return string
+     */
+    public function add_body_class( $classes )
+    {
+        $screen = get_current_screen();
+        if ( $screen && in_array( $screen->id, $this->hook_suffixes, true ) ) {
+            $classes .= ' intelebox-admin-page';
+        }
+        return $classes;
     }
 
     /**
@@ -89,7 +154,7 @@ class Intelebox_Admin
     {
         $settings_link = sprintf(
             '<a href="%s">%s</a>',
-            esc_url( admin_url( 'options-general.php?page=' . self::MENU_SLUG ) ),
+            esc_url( admin_url( 'admin.php?page=' . self::MENU_SLUG ) ),
             esc_html__( 'Settings', 'international-telephone-box' )
         );
 
@@ -105,7 +170,7 @@ class Intelebox_Admin
      */
     public function enqueue_assets( $hook_suffix )
     {
-        if ( $this->hook_suffix === '' || $hook_suffix !== $this->hook_suffix ) {
+        if ( ! in_array( $hook_suffix, $this->hook_suffixes, true ) ) {
             return;
         }
 
@@ -210,19 +275,12 @@ class Intelebox_Admin
             return;
         }
 
-        // `tab=appearance` → Appearance; anything else → Countries.
-        $tab = 'countries';
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab switch, no data is written.
-        if ( isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ) {
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab switch, no data is written.
-            $requested = sanitize_key( wp_unslash( $_GET['tab'] ) );
-            if ( 'appearance' === $requested ) {
-                $tab = 'appearance';
-            }
-        }
+        // Each submenu page shows its own section.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page switch, no data is written.
+        $tab = isset( $_GET['page'] ) && self::APPEARANCE_SLUG === $_GET['page'] ? 'appearance' : 'countries';
 
-        $countries_url = admin_url( 'options-general.php?page=' . self::MENU_SLUG );
-        $appearance_url = admin_url( 'options-general.php?page=' . self::MENU_SLUG . '&tab=appearance' );
+        $countries_url  = admin_url( 'admin.php?page=' . self::MENU_SLUG );
+        $appearance_url = admin_url( 'admin.php?page=' . self::APPEARANCE_SLUG );
         ?>
 <div class="wrap intelebox-admin">
     <header class="intelebox-header">
@@ -230,6 +288,11 @@ class Intelebox_Admin
         <h1 class="intelebox-title"><?php esc_html_e( 'Phone field', 'international-telephone-box' ); ?> <em><?php echo 'appearance' === $tab ? esc_html__( 'appearance', 'international-telephone-box' ) : esc_html__( 'countries', 'international-telephone-box' ); ?></em></h1>
         <p class="intelebox-intro"><?php esc_html_e( 'Choose which countries the phone field offers and how it looks.', 'international-telephone-box' ); ?></p>
     </header>
+
+    <?php
+    // WordPress prints "Settings saved" by itself only on pages under Settings.
+    settings_errors();
+    ?>
 
     <nav class="intelebox-tabs" aria-label="<?php esc_attr_e( 'Settings sections', 'international-telephone-box' ); ?>">
         <a class="intelebox-tabs__link" href="<?php echo esc_url( $countries_url ); ?>"<?php echo 'countries' === $tab ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Countries', 'international-telephone-box' ); ?></a>

@@ -2,7 +2,7 @@
  * International Telephone Box — admin design system.
  *
  * Every rule is scoped under `.intelebox-admin`, or under
- * `body.settings_page_intelebox-settings` for page chrome. See docs/DESIGN-SYSTEM.md.
+ * `body.intelebox-admin-page` for page chrome. See docs/DESIGN-SYSTEM.md.
  * Logical properties are used throughout for RTL. No gradients, no shadows,
  * no rounded cards; hairline rules; pill buttons.
  */
@@ -62,7 +62,7 @@
 /* ------------------------------------------------- page chrome (our screen only) */
 
 /* Tokens on body too, for chrome outside `.intelebox-admin` (e.g. core notices). */
-body.settings_page_intelebox-settings {
+body.intelebox-admin-page {
     --ib-paper: #f4f1ea; --ib-paper-2: #efebe2;
     --ib-ink: #1a1917;
     --ib-text: #3c3a35;
@@ -73,8 +73,8 @@ body.settings_page_intelebox-settings {
     --ib-success: #00795e;
 }
 
-body.settings_page_intelebox-settings #wpcontent,
-body.settings_page_intelebox-settings #wpbody-content {
+body.intelebox-admin-page #wpcontent,
+body.intelebox-admin-page #wpbody-content {
     background: var(--ib-paper);
 }
 
@@ -669,7 +669,7 @@ body.settings_page_intelebox-settings #wpbody-content {
 
 /* --------------------------------------------------------------- notices */
 
-body.settings_page_intelebox-settings .notice {
+body.intelebox-admin-page .notice {
     margin: 0 0 24px;
     padding: 8px 0 8px 12px;
     border: 0;
@@ -679,36 +679,36 @@ body.settings_page_intelebox-settings .notice {
     color: var(--ib-text);
 }
 
-body.settings_page_intelebox-settings .notice p {
+body.intelebox-admin-page .notice p {
     margin: 0;
     padding: 0;
 }
 
-body.settings_page_intelebox-settings .notice-success,
-body.settings_page_intelebox-settings .notice.is-success,
-body.settings_page_intelebox-settings .updated {
+body.intelebox-admin-page .notice-success,
+body.intelebox-admin-page .notice.is-success,
+body.intelebox-admin-page .updated {
     border-inline-start-color: var(--ib-success);
     color: var(--ib-success);
 }
 
-body.settings_page_intelebox-settings .notice-error,
-body.settings_page_intelebox-settings .notice.is-error,
-body.settings_page_intelebox-settings .error {
+body.intelebox-admin-page .notice-error,
+body.intelebox-admin-page .notice.is-error,
+body.intelebox-admin-page .error {
     border-inline-start-color: var(--ib-danger);
     color: var(--ib-danger);
 }
 
-body.settings_page_intelebox-settings .notice-warning,
-body.settings_page_intelebox-settings .notice.is-warning {
+body.intelebox-admin-page .notice-warning,
+body.intelebox-admin-page .notice.is-warning {
     border-inline-start-color: var(--ib-accent);
 }
 
-body.settings_page_intelebox-settings .notice-info,
-body.settings_page_intelebox-settings .notice.is-info {
+body.intelebox-admin-page .notice-info,
+body.intelebox-admin-page .notice.is-info {
     border-inline-start-color: var(--ib-ink);
 }
 
-body.settings_page_intelebox-settings .notice-dismiss {
+body.intelebox-admin-page .notice-dismiss {
     color: var(--ib-muted);
 }
 
