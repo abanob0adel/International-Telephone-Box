@@ -76,16 +76,7 @@ class Intelebox_Admin
             )
         );
 
-        register_setting(
-            Intelebox_Appearance::OPTION_GROUP,
-            Intelebox_Appearance::OPTION_NAME,
-            array(
-                'type'              => 'array',
-                'sanitize_callback' => array( Intelebox_Appearance::class, 'sanitize' ),
-                'default'           => Intelebox_Appearance::defaults(),
-                'show_in_rest'      => false,
-            )
-        );
+        Intelebox_Appearance::register_settings();
     }
 
     /**

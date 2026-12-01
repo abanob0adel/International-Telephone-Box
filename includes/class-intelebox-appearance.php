@@ -57,6 +57,25 @@ class Intelebox_Appearance
     const MAX_GAP = 40;
 
     /**
+     * Register the `intelebox_appearance` option in `intelebox_appearance_group`.
+     *
+     * Hooked on `admin_init`. No `default` is registered: get() merges over
+     * defaults() and needs to know when the option is absent (1.4.x migration).
+     */
+    public static function register_settings()
+    {
+        register_setting(
+            self::OPTION_GROUP,
+            self::OPTION_NAME,
+            array(
+                'type'              => 'array',
+                'sanitize_callback' => array( self::class, 'sanitize' ),
+                'show_in_rest'      => false,
+            )
+        );
+    }
+
+    /**
      * Defaults for every key.
      *
      * @return array
