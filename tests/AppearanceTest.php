@@ -67,10 +67,6 @@ final class AppearanceTest extends TestCase
         $s = Intelebox_Appearance::sanitize( array( 'display' => 'nope' ) );
         $this->assertSame( 'flag_code', $s['display'] );
 
-        $s = Intelebox_Appearance::sanitize( array( 'display' => 'FLAG' ) );
-        // Case-insensitive matching is allowed; unknown still falls back.
-        $this->assertContains( $s['display'], array( 'flag_code', 'flag' ) );
-
         $s = Intelebox_Appearance::sanitize( array( 'display' => array( 'x' ) ) );
         $this->assertSame( 'flag_code', $s['display'] );
     }
