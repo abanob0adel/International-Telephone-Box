@@ -144,7 +144,8 @@ class Intelebox_Main
             'initialCountry'  => $settings['initial_country'],
             'fallbackCountry' => $settings['fallback_country'],
             'geoLookup'       => (bool) $settings['geo_lookup'],
-            'rtlLayout'       => $settings['rtl_layout'],
+            // Appearance (display, position, gap, arrow, list_width, search, mobile).
+            'appearance'      => Intelebox_Appearance::get(),
         );
     }
 

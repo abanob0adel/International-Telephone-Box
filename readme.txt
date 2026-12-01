@@ -4,7 +4,7 @@ Tags: telephone, international, phone, validation, woocommerce
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,7 +29,18 @@ International Telephone Box is a WordPress plugin that provides a robust solutio
 
 = Settings =
 
-Go to **Settings → International Telephone Box** to configure the phone field. You can choose which countries are offered (all, only selected, or all except selected), the default and fallback country, up to five preferred countries shown at the top of the dropdown, and whether the visitor's country is detected with ipapi.co. The page includes a live preview. With no settings saved, the field behaves exactly as it did before.
+Go to **Phone Box → Countries** in the dashboard menu to configure the phone field. You can choose which countries are offered (all, only selected, or all except selected), the default and fallback country, up to five preferred countries shown at the top of the dropdown, and whether the visitor's country is detected with ipapi.co. The page includes a live preview. With no settings saved, the field behaves exactly as it did before.
+
+= Appearance =
+
+**Phone Box → Appearance** controls how the phone field looks:
+
+* **Country box:** show the flag and dial code, the flag only, or the dial code only; put the country box on the left or the right on every site, left-to-right or right-to-left.
+* **Spacing:** add 0-40px of extra space between the country box and the number.
+* **Arrow:** show or hide the dropdown arrow.
+* **List:** fit the list to the country names or match it to the field width, toggle the list search box, and choose an inline dropdown or a full-screen list on small screens.
+
+The Countries and Appearance pages are saved separately, and each has a live preview. With no settings saved, the field behaves exactly as it did before.
 
 = WooCommerce =
 
@@ -38,7 +49,7 @@ The phone field on the classic checkout, the Checkout block and My Account → A
 * Numbers are validated on the server with libphonenumber (Google's phone number data), so an invalid number, or one from a country you don't offer, stops the order with a clear message.
 * Orders and customers store the number in one format, E.164 (for example `+201012345678`), ready for delivery companies, SMS and WhatsApp.
 * The phone country follows the billing country while the phone field is empty.
-* Settings → International Telephone Box has a WooCommerce section to turn each of these off.
+* **Phone Box → Countries** has a WooCommerce section to turn each of these off.
 
 Server-side validation needs PHP 8.1 or newer. On older PHP the plugin keeps working with browser validation only.
 
@@ -46,7 +57,7 @@ To make the phone field required, edit the Checkout page, select the Checkout bl
 
 = Right-to-left sites =
 
-On Arabic and other right-to-left sites, country names follow the site language. The country box stays on the left by default, where the number starts, because phone numbers always read left to right. You can move it to the right in the settings.
+On Arabic and other right-to-left sites, country names follow the site language. The country box stays on the left by default, where the number starts, because phone numbers always read left to right. You can move it to the right in **Phone Box → Appearance**; it applies to every site.
 
 = Shortcode =
 
@@ -70,13 +81,17 @@ Attributes:
 
 == Frequently Asked Questions ==
 
+= Can I show only the flag, or put the country box on the right? =
+
+Yes. On **Phone Box → Appearance**, choose what the country box shows (flag and dial code, flag only, or dial code only) and set **Position** to **Right**. Position applies to every site, left-to-right or right-to-left.
+
 = Can I customize the appearance? =
 
-Yes. The **Settings → International Telephone Box** page lets you choose which countries are offered and how the default country is picked, and you can add custom CSS for styling.
+Yes. **Phone Box → Appearance** controls what the country box shows, its position, the space before the number, the arrow and the country list, with a live preview. You can also add custom CSS.
 
 = Can I limit which countries are available? =
 
-Yes. On **Settings → International Telephone Box**, choose "Only selected" to offer just a chosen set of countries, or "All except selected" to remove specific countries. You can also set a default and fallback country and up to five preferred countries shown at the top.
+Yes. On **Phone Box → Countries**, choose "Only selected" to offer just a chosen set of countries, or "All except selected" to remove specific countries. You can also set a default and fallback country and up to five preferred countries shown at the top.
 
 = Does it work with the WooCommerce Checkout block? =
 
@@ -123,13 +138,20 @@ This plugin connects to the following external service:
   - No personally identifiable data is stored or logged.
   - Terms: https://ipapi.co/terms/
   - Privacy: https://ipapi.co/privacy/
-  - This lookup can be turned off in **Settings → International Telephone Box**; when it is off, no request to ipapi.co is made and the fallback country is used.
+  - This lookup can be turned off in **Phone Box → Countries**; when it is off, no request to ipapi.co is made and the fallback country is used.
 
 == Screenshots ==
 
 1. Settings page: choose which countries the phone field offers.
 
 == Changelog ==
+
+= 1.5.0 =
+* New: the plugin has its own **Phone Box** menu in the dashboard, with Countries and Appearance pages, ready for more sections. Links to the old Settings page redirect there.
+* New: **Appearance** page. Choose what the country box shows (flag and dial code, flag only, or dial code only), put the country box on the left or right on every site, add 0-40px spacing before the number, show or hide the dropdown arrow, match the list width to the field, toggle list search, and choose a full-screen list on small screens. Includes a live preview. Countries and Appearance are saved separately.
+* New: `intelebox_appearance` option; removed on uninstall.
+* Changed: the "country box on right-to-left sites" setting moved to the Appearance page and now applies to every site. The old `rtl_layout` value is migrated automatically to **Position**.
+* Fixed: when a theme or form plugin forces input padding (for example with `!important` on Contact Form 7 fields), the number was typed under the flag and dial code. The space next to the country box is now always kept, on the left or on the right.
 
 = 1.4.1 =
 * Fixed: in Gravity Forms (and other form plugins whose theme restyles everything inside the form), the country list lost its flags and showed hidden screen-reader text such as "No results found". The list now opens outside the form's styles, and the flag and hidden text are protected.
@@ -190,6 +212,9 @@ This plugin connects to the following external service:
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+The settings moved to their own **Phone Box** menu, with a new Appearance page. The "country box on right-to-left sites" setting moved there and is renamed **Position**; it now applies to every site (not only right-to-left pages). Existing sites keep their current choice automatically. Countries and Appearance are saved separately. Includes the 1.4.2 padding fix.
 
 = 1.4.1 =
 Fixes the country list's layout inside Gravity Forms and similar form themes.

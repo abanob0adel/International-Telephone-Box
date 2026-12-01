@@ -10,10 +10,11 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 }
 
 /**
- * Delete the `intelebox_settings` option on the current site.
+ * Delete the plugin options on the current site.
  */
 function intelebox_uninstall_delete_option() {
     delete_option( 'intelebox_settings' );
+    delete_option( 'intelebox_appearance' );
 }
 
 if ( is_multisite() ) {
@@ -27,6 +28,7 @@ if ( is_multisite() ) {
     }
 
     delete_site_option( 'intelebox_settings' );
+    delete_site_option( 'intelebox_appearance' );
 } else {
     intelebox_uninstall_delete_option();
 }

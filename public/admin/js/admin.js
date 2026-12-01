@@ -11,20 +11,11 @@
   var DEFAULTS = data.defaults || {};
   var MAX_PREFERRED = typeof data.maxPreferred === "number" ? data.maxPreferred : 5;
 
-  // Shared intl-tel-input options so the preview matches the front end.
-  // keep in sync with public/js/international-tel-box.js
-  var SHARED_ITI_OPTIONS = {
-    separateDialCode: true,
-    numberDisplayFormat: "INTERNATIONAL",
-    placeholderNumberPolicy: "AGGRESSIVE",
-    countrySelectorMode: "DROPDOWN",
-    matchDropdownWidth: false,
-    showFlags: true,
-    placeholderNumberType: "MOBILE",
-    allowedNumberTypes: null,
-    allowNumberExtensions: true,
-    strictMode: false
-  };
+  // Saved settings, for previews on tabs whose form has no country fields.
+  var SAVED_SETTINGS = data.settings || {};
+  // Saved appearance, merged under unsaved form values in readAppearance().
+  var SAVED_APPEARANCE = data.appearance || {};
+  var APPEARANCE_DEFAULTS = data.appearanceDefaults || {};
 
   var STRINGS = {
     removeCountry: "Remove %s",
@@ -47,7 +38,8 @@
   var INITIAL_FIELD = "intelebox_settings[initial_country]";
   var FALLBACK_FIELD = "intelebox_settings[fallback_country]";
   var GEO_FIELD = "intelebox_settings[geo_lookup]";
-  var RTL_FIELD = "intelebox_settings[rtl_layout]";
+  var APPEARANCE_PREFIX = "intelebox_appearance[";
+  var APPEARANCE_FIELD = "intelebox_appearance";
 
   var ALWAYS_EXCLUDED = ["il"];
   var MODES = ["all", "include", "exclude"];
@@ -335,22 +327,75 @@
     return Object.keys(COUNTRIES).filter(function (c) { return c !== "il"; });
   }
 
+  // `hasCountryFields`: the Countries tab submits intelebox_settings; the
+  // Appearance tab does not, so read saved country settings there.
   function readState(form) {
-    var mode = currentMode(form);
+    var saved = SAVED_SETTINGS;
+    var hasCountryFields = !!qs(form, nameSel(MODE_FIELD));
+
+    var mode = hasCountryFields ? currentMode(form) : (saved.country_mode || "all");
+
+    var countries = hasCountryFields
+      ? qsa(form, nameSel(COUNTRIES_FIELD) + ":checked").map(function (cb) { return cb.value; })
+      : (saved.countries || []).slice();
+
+    var preferred = hasCountryFields
+      ? qsa(form, nameSel(PREFERRED_FIELD)).map(function (h) { return h.value; })
+      : (saved.preferred_countries || []).slice();
+
     var initialEl = qs(form, nameSel(INITIAL_FIELD));
     var fallbackEl = qs(form, nameSel(FALLBACK_FIELD));
     var geoEl = qs(form, nameSel(GEO_FIELD));
-    var countries = qsa(form, nameSel(COUNTRIES_FIELD) + ":checked").map(function (cb) { return cb.value; });
-    var preferred = qsa(form, nameSel(PREFERRED_FIELD)).map(function (h) { return h.value; });
 
     return {
       mode: mode,
       countries: countries,
       preferred: preferred,
-      initial: initialEl ? initialEl.value : "auto",
-      fallback: fallbackEl ? fallbackEl.value : "eg",
-      geo: geoEl ? !!geoEl.checked : true,
-      rtlLayout: (qs(form, nameSel(RTL_FIELD) + ":checked") || {}).value || "left"
+      initial: initialEl ? initialEl.value : (saved.initial_country || "auto"),
+      fallback: fallbackEl ? fallbackEl.value : (saved.fallback_country || "eg"),
+      geo: geoEl ? !!geoEl.checked : (saved.geo_lookup === undefined ? true : !!saved.geo_lookup),
+      appearance: readAppearance(form)
+    };
+  }
+
+  // ------------------------------------------------------------ appearance
+
+  function appearanceName(key) { return APPEARANCE_FIELD + "[" + key + "]"; }
+
+  function readRadio(form, name, fallback) {
+    var checked = qs(form, nameSel(name) + ":checked");
+    return checked ? checked.value : fallback;
+  }
+
+  // Checkbox switch with a hidden `0` fallback sharing the name.
+  function readSwitch(form, name, fallback) {
+    var box = qsa(form, nameSel(name)).filter(function (el) { return el.type === "checkbox"; })[0];
+    return box ? !!box.checked : !!fallback;
+  }
+
+  // Unsaved appearance values from the form, falling back to saved + defaults.
+  function readAppearance(form) {
+    var saved = SAVED_APPEARANCE;
+    var d = APPEARANCE_DEFAULTS;
+
+    function boolSaved(key, def) {
+      var v = saved[key] === undefined ? def : saved[key];
+      return v === undefined ? true : !!v;
+    }
+
+    var gap = qs(form, nameSel(appearanceName("gap")));
+    var gapVal = gap ? parseInt(gap.value, 10) : (saved.gap === undefined ? (d.gap || 0) : saved.gap);
+    if (isNaN(gapVal)) gapVal = 0;
+    gapVal = Math.max(0, Math.min(40, gapVal));
+
+    return {
+      display: readRadio(form, appearanceName("display"), saved.display || d.display || "flag_code"),
+      position: readRadio(form, appearanceName("position"), saved.position || d.position || "left"),
+      gap: gapVal,
+      arrow: readSwitch(form, appearanceName("arrow"), boolSaved("arrow", d.arrow)),
+      list_width: readRadio(form, appearanceName("list_width"), saved.list_width || d.list_width || "auto"),
+      search: readSwitch(form, appearanceName("search"), boolSaved("search", d.search)),
+      mobile: readRadio(form, appearanceName("mobile"), saved.mobile || d.mobile || "dropdown")
     };
   }
 
@@ -391,7 +436,7 @@
       excludeCountries: excludeCountries,
       countryOrder: preferred,
       initialCountry: initial,
-      rtlLayout: state.rtlLayout
+      appearance: state.appearance
     };
   }
 
@@ -409,17 +454,18 @@
     if (previewIti && typeof previewIti.destroy === "function") previewIti.destroy();
     previewIti = null;
 
-    // keep in sync with public/js/international-tel-box.js
-    var opts = Object.assign({}, SHARED_ITI_OPTIONS, {
+    // Shared + appearance-mapped options come only from inteleboxLayout.options().
+    var opts = Object.assign({}, {
       countryOrder: cfg.countryOrder,
       excludeCountries: cfg.excludeCountries,
       initialCountry: cfg.initialCountry
-    }, window.inteleboxLayout.options(previewInput, cfg.rtlLayout));
+    }, window.inteleboxLayout.options(previewInput, cfg.appearance));
     if (cfg.onlyCountries.length) opts.onlyCountries = cfg.onlyCountries;
 
     // Never pass initialCountryLookup here; preview never contacts ipapi.co.
     previewIti = window.intlTelInput(previewInput, opts);
-    window.inteleboxLayout.mirrorPadding(previewInput);
+    window.inteleboxLayout.lockPadding(previewInput, cfg.appearance);
+    window.inteleboxLayout.clearFloatingLabel(previewInput);
   }
 
   // ------------------------------------------------------------------ reset
@@ -441,13 +487,35 @@
     if (fallback) fallback.value = d.fallback_country || "eg";
     var geo = qs(form, nameSel(GEO_FIELD));
     if (geo) geo.checked = d.geo_lookup === undefined ? true : !!d.geo_lookup;
-    var rtlVal = d.rtl_layout === "right" ? "right" : "left";
-    qsa(form, nameSel(RTL_FIELD)).forEach(function (r) { r.checked = r.value === rtlVal; });
 
     qsa(form, "[data-search]").forEach(function (s) { s.value = ""; });
 
     syncMode(form, countriesPickerEl);
     if (countriesApi && countriesApi.render) countriesApi.render();
+    schedulePreview();
+  }
+
+  // Reset appearance keys to their defaults (client-side only; user still saves).
+  function resetAppearance(form) {
+    var d = APPEARANCE_DEFAULTS;
+    var displayVal = d.display || "flag_code";
+    var positionVal = d.position === "right" ? "right" : "left";
+    var listWidthVal = d.list_width === "field" ? "field" : "auto";
+    var mobileVal = d.mobile === "fullscreen" ? "fullscreen" : "dropdown";
+
+    qsa(form, nameSel(appearanceName("display"))).forEach(function (r) { r.checked = r.value === displayVal; });
+    qsa(form, nameSel(appearanceName("position"))).forEach(function (r) { r.checked = r.value === positionVal; });
+    qsa(form, nameSel(appearanceName("list_width"))).forEach(function (r) { r.checked = r.value === listWidthVal; });
+    qsa(form, nameSel(appearanceName("mobile"))).forEach(function (r) { r.checked = r.value === mobileVal; });
+
+    var gap = qs(form, nameSel(appearanceName("gap")));
+    if (gap) gap.value = String(d.gap === undefined ? 0 : d.gap);
+
+    var arrow = qsa(form, nameSel(appearanceName("arrow"))).filter(function (el) { return el.type === "checkbox"; })[0];
+    if (arrow) arrow.checked = d.arrow === undefined ? true : !!d.arrow;
+    var search = qsa(form, nameSel(appearanceName("search"))).filter(function (el) { return el.type === "checkbox"; })[0];
+    if (search) search.checked = d.search === undefined ? true : !!d.search;
+
     schedulePreview();
   }
 
@@ -480,13 +548,15 @@
     syncMode(form, countriesPickerEl);
 
     // Any setting change re-runs the preview; ignore events from inside preview.
-    form.addEventListener("change", function (e) {
+    function onSettingChange(e) {
       var t = e.target;
       if (!t || typeof t.name !== "string") return;
       if (previewInput && (t === previewInput || t.closest("[data-preview]"))) return;
-      if (t.name.indexOf("intelebox_settings[") !== 0) return;
+      if (t.name.indexOf("intelebox_settings[") !== 0 && t.name.indexOf(APPEARANCE_PREFIX) !== 0) return;
       schedulePreview();
-    });
+    }
+    form.addEventListener("change", onSettingChange);
+    form.addEventListener("input", onSettingChange);
 
     // Preview field.
     previewInput = qs(form, "[data-preview]");
@@ -502,7 +572,11 @@
     // Reset to defaults (client-side only; user still saves).
     var resetBtn = qs(form, "[data-reset]");
     if (resetBtn) resetBtn.addEventListener("click", function () {
-      resetToDefaults(form, preferredApi, countriesPickerEl, countriesApi);
+      if (form.querySelector('[name^="' + APPEARANCE_PREFIX + '"]')) {
+        resetAppearance(form);
+      } else {
+        resetToDefaults(form, preferredApi, countriesPickerEl, countriesApi);
+      }
     });
   });
 })();

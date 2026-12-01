@@ -68,7 +68,12 @@ function initializeInternationalTelephoneBox(context = document) {
     return true;
   })();
 
-  const RTL_LAYOUT = config.rtlLayout === "right" ? "right" : "left";
+  // Appearance (display, position, gap, arrow, list_width, search, mobile),
+  // injected from `intelebox_appearance`; inteleboxLayout normalises it.
+  const APPEARANCE =
+    typeof config.appearance === "object" && config.appearance
+      ? config.appearance
+      : {};
 
   if (typeof window.intlTelInput !== "function") return;
 
@@ -121,32 +126,16 @@ function initializeInternationalTelephoneBox(context = document) {
     }
 
     // intl-tel-input v29 option names. The v17 names used up to 1.1.5 are
-    // noted next to each one.
+    // noted next to each one. Shared + appearance-mapped options come only
+    // from window.inteleboxLayout.options(); only country settings stay here.
     const itiOptions = {
-      separateDialCode: true,
       // v17: preferredCountries.
       countryOrder: COUNTRY_ORDER,
       excludeCountries: EXCLUDED_ISO,
-      // v17: formatOnDisplay true + nationalMode false.
-      numberDisplayFormat: "INTERNATIONAL",
-      // v17: autoPlaceholder "aggressive".
-      placeholderNumberPolicy: "AGGRESSIVE",
-      // v17: allowDropdown true. v17 always used an inline dropdown, never
-      // the fullscreen popup that "AUTO" picks on narrow screens.
-      countrySelectorMode: "DROPDOWN",
-      // v17 sized the list to the longest country name, not to the input.
-      matchDropdownWidth: false,
-      showFlags: true,
       // v17: hiddenInput "full_phone".
       hiddenInputs: function () {
         return { phone: "full_phone" };
       },
-      placeholderNumberType: "MOBILE",
-      // v17 accepted any valid number type, extensions included, and did not
-      // restrict typing.
-      allowedNumberTypes: null,
-      allowNumberExtensions: true,
-      strictMode: false,
     };
 
     // Only restrict the offered countries when a list is given.
@@ -171,15 +160,13 @@ function initializeInternationalTelephoneBox(context = document) {
       itiOptions.initialCountry = FALLBACK_COUNTRY;
     }
 
-    Object.assign(itiOptions, window.inteleboxLayout.options(phoneInput, RTL_LAYOUT));
+    Object.assign(itiOptions, window.inteleboxLayout.options(phoneInput, APPEARANCE));
 
     const iti = window.intlTelInput(phoneInput, itiOptions);
     if (fullWidth) {
       phoneInput.closest(".iti").classList.add("intelebox-iti--full");
     }
-    if (phoneInput.closest(".intelebox-rtl")) {
-      window.inteleboxLayout.mirrorPadding(phoneInput);
-    }
+    window.inteleboxLayout.lockPadding(phoneInput);
     window.inteleboxLayout.clearFloatingLabel(phoneInput);
 
     // Let integrations (e.g. WooCommerce) react once intl-tel-input is ready.

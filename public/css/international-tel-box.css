@@ -107,33 +107,57 @@
   margin-inline-start: var(--intelebox-box-width, 0px);
 }
 
-/* Right-to-left sites (setting "Country box on RTL sites: right"): put the
-   country box on the right, flag at the outer edge. intl-tel-input forces its
+/* Country box on the right (setting "Position: Right", any page direction):
+   put the country box on the right, flag at the outer edge. intl-tel-input forces its
    container to LTR and positions with physical left/right, so mirror that here.
    The digits stay LTR, aligned next to the box. */
-.intelebox-rtl .iti__country-container {
+.intelebox-box-right .iti__country-container {
   left: auto;
   right: 0;
 }
-.intelebox-rtl .iti__selected-country,
-.intelebox-rtl .iti__selected-country-primary {
+.intelebox-box-right .iti__selected-country,
+.intelebox-box-right .iti__selected-country-primary {
   flex-direction: row-reverse;
 }
-.intelebox-rtl .iti__selected-country-primary {
+.intelebox-box-right .iti__selected-country-primary {
   padding: 0 var(--iti-spacer-horizontal) 0 var(--iti-arrow-padding);
 }
-.intelebox-rtl .iti__selected-dial-code {
+.intelebox-box-right .iti__selected-dial-code {
   margin-left: 0;
   margin-right: 4px;
 }
-.intelebox-rtl .iti__arrow {
+.intelebox-box-right .iti__arrow {
   margin-left: 0;
   margin-right: var(--iti-arrow-padding);
 }
-.intelebox-rtl.iti--inline-country-selector:not(.iti--detached-country-selector) .iti__country-selector {
+.intelebox-box-right.iti--inline-country-selector:not(.iti--detached-country-selector) .iti__country-selector {
   left: auto;
   right: 0;
 }
-.intelebox-rtl input.iti__tel-input {
+.intelebox-box-right input.iti__tel-input {
   text-align: right;
+}
+
+/* Room for the country box, so the number never runs under the flag and dial
+   code, even when the theme or form plugin forces input padding with
+   !important. intelebox-layout.js sets --intelebox-pad from the width
+   intl-tel-input measures. The extra classes raise specificity above typical
+   theme rules such as `.wpcf7 input[type="tel"]`. */
+.intelebox-iti.iti:not(.intelebox-box-right) input.iti__tel-input.intelebox-padded {
+  padding-left: calc(var(--intelebox-pad) + var(--intelebox-gap, 0px)) !important;
+}
+.intelebox-iti.iti.intelebox-box-right input.iti__tel-input.intelebox-padded {
+  padding-right: calc(var(--intelebox-pad) + var(--intelebox-gap, 0px)) !important;
+}
+
+/* Dial code only (setting "Display: Dial code only"). With flags off,
+   intl-tel-input shows a globe icon in the box; hide it so only the code shows. */
+.intelebox-iti.intelebox-code-only .iti__selected-country .iti__globe {
+  display: none;
+}
+
+/* No arrow (setting "Arrow: off"). A hidden element takes no space, and
+   intl-tel-input measures the box after it is hidden, so no gap is left. */
+.intelebox-iti.intelebox-no-arrow .iti__arrow {
+  display: none;
 }
