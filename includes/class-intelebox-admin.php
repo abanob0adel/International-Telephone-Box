@@ -221,8 +221,10 @@ class Intelebox_Admin
 
         // `tab=appearance` → Appearance; anything else → Countries.
         $tab = 'countries';
-        if ( isset( $_GET['tab'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab switch.
-            $requested = sanitize_key( wp_unslash( $_GET['tab'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab switch.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab switch, no data is written.
+        if ( isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab switch, no data is written.
+            $requested = sanitize_key( wp_unslash( $_GET['tab'] ) );
             if ( 'appearance' === $requested ) {
                 $tab = 'appearance';
             }
