@@ -4,7 +4,7 @@ Tags: telephone, international, phone, validation, woocommerce
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.2
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,17 @@ International Telephone Box is a WordPress plugin that provides a robust solutio
 
 Go to **Settings → International Telephone Box** to configure the phone field. You can choose which countries are offered (all, only selected, or all except selected), the default and fallback country, up to five preferred countries shown at the top of the dropdown, and whether the visitor's country is detected with ipapi.co. The page includes a live preview. With no settings saved, the field behaves exactly as it did before.
 
+= Appearance =
+
+The **Appearance** tab controls how the phone field looks:
+
+* **Country box:** show the flag and dial code, the flag only, or the dial code only; put the country box on the left or the right on every site, left-to-right or right-to-left.
+* **Spacing:** add 0-40px of extra space between the country box and the number.
+* **Arrow:** show or hide the dropdown arrow.
+* **List:** fit the list to the country names or match it to the field width, toggle the list search box, and choose an inline dropdown or a full-screen list on small screens.
+
+The Countries and Appearance tabs are saved separately, and each has a live preview. With no settings saved, the field behaves exactly as it did before.
+
 = WooCommerce =
 
 The phone field on the classic checkout, the Checkout block and My Account → Addresses is enhanced and checked:
@@ -46,7 +57,7 @@ To make the phone field required, edit the Checkout page, select the Checkout bl
 
 = Right-to-left sites =
 
-On Arabic and other right-to-left sites, country names follow the site language. The country box stays on the left by default, where the number starts, because phone numbers always read left to right. You can move it to the right in the settings.
+On Arabic and other right-to-left sites, country names follow the site language. The country box stays on the left by default, where the number starts, because phone numbers always read left to right. You can move it to the right in the Appearance tab; it applies to every site.
 
 = Shortcode =
 
@@ -69,6 +80,10 @@ Attributes:
 3. Add `[intelebox_input]` to any page, or use any form plugin's phone (tel) field.
 
 == Frequently Asked Questions ==
+
+= Can I show only the flag, or put the country box on the right? =
+
+Yes. On **Settings → International Telephone Box → Appearance**, choose what the country box shows (flag and dial code, flag only, or dial code only) and set **Position** to **Right**. Position applies to every site, left-to-right or right-to-left.
 
 = Can I customize the appearance? =
 
@@ -131,7 +146,10 @@ This plugin connects to the following external service:
 
 == Changelog ==
 
-= 1.4.2 =
+= 1.5.0 =
+* New: **Appearance** tab in the settings. Choose what the country box shows (flag and dial code, flag only, or dial code only), put the country box on the left or right on every site, add 0-40px spacing before the number, show or hide the dropdown arrow, match the list width to the field, toggle list search, and choose a full-screen list on small screens. Includes a live preview. Countries and Appearance are saved separately.
+* New: `intelebox_appearance` option; removed on uninstall.
+* Changed: the "country box on right-to-left sites" setting moved to the Appearance tab and now applies to every site. The old `rtl_layout` value is migrated automatically to **Position**.
 * Fixed: when a theme or form plugin forces input padding (for example with `!important` on Contact Form 7 fields), the number was typed under the flag and dial code. The space next to the country box is now always kept, on the left or on the right.
 
 = 1.4.1 =
@@ -194,8 +212,8 @@ This plugin connects to the following external service:
 
 == Upgrade Notice ==
 
-= 1.4.2 =
-Keeps the phone number clear of the flag and dial code when a theme forces input padding.
+= 1.5.0 =
+Adds an Appearance tab. The "country box on right-to-left sites" setting moved there and is renamed **Position**; it now applies to every site (not only right-to-left pages). Existing sites keep their current choice automatically. Countries and Appearance are saved separately. Includes the 1.4.2 padding fix.
 
 = 1.4.1 =
 Fixes the country list's layout inside Gravity Forms and similar form themes.

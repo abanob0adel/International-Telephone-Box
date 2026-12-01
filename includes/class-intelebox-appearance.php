@@ -230,13 +230,16 @@ class Intelebox_Appearance
      */
     private static function sanitize_bool( array $input, string $key, bool $default ): bool
     {
-        if ( ! array_key_exists( $key, $input ) ) {
+        if ( ! array_key_exists( $key, $input ) || null === $input[ $key ] ) {
             return $default;
         }
 
         $value = $input[ $key ];
         if ( is_bool( $value ) ) {
             return $value;
+        }
+        if ( is_array( $value ) ) {
+            return $default;
         }
 
         return filter_var( $value, FILTER_VALIDATE_BOOLEAN );
