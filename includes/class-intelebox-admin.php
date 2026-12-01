@@ -60,7 +60,8 @@ class Intelebox_Admin
     }
 
     /**
-     * Register the single option.
+     * Register both options, each with its own settings group, so saving
+     * one tab never resets the other.
      */
     public function register_settings()
     {
@@ -71,6 +72,17 @@ class Intelebox_Admin
                 'type'              => 'array',
                 'sanitize_callback' => array( Intelebox_Settings::class, 'sanitize' ),
                 'default'           => Intelebox_Settings::defaults(),
+                'show_in_rest'      => false,
+            )
+        );
+
+        register_setting(
+            Intelebox_Appearance::OPTION_GROUP,
+            Intelebox_Appearance::OPTION_NAME,
+            array(
+                'type'              => 'array',
+                'sanitize_callback' => array( Intelebox_Appearance::class, 'sanitize' ),
+                'default'           => Intelebox_Appearance::defaults(),
                 'show_in_rest'      => false,
             )
         );
@@ -174,6 +186,11 @@ class Intelebox_Admin
         return array(
             'countries'   => $countries_data,
             'defaults'    => Intelebox_Settings::defaults(),
+            // Saved country settings, for previews on tabs whose form has no country fields.
+            'settings'    => Intelebox_Settings::get(),
+            // Saved appearance, for previews and for reading unsaved values.
+            'appearance'  => Intelebox_Appearance::get(),
+            'appearanceDefaults' => Intelebox_Appearance::defaults(),
             'maxPreferred' => Intelebox_Settings::MAX_PREFERRED,
             'strings'     => array(
                 /* translators: %s: country name. */
@@ -202,6 +219,46 @@ class Intelebox_Admin
             return;
         }
 
+        // `tab=appearance` → Appearance; anything else → Countries.
+        $tab = 'countries';
+        if ( isset( $_GET['tab'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab switch.
+            $requested = sanitize_key( wp_unslash( $_GET['tab'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab switch.
+            if ( 'appearance' === $requested ) {
+                $tab = 'appearance';
+            }
+        }
+
+        $countries_url = admin_url( 'options-general.php?page=' . self::MENU_SLUG );
+        $appearance_url = admin_url( 'options-general.php?page=' . self::MENU_SLUG . '&tab=appearance' );
+        ?>
+<div class="wrap intelebox-admin">
+    <header class="intelebox-header">
+        <p class="intelebox-eyebrow"><?php esc_html_e( 'International Telephone Box · Settings', 'international-telephone-box' ); ?></p>
+        <h1 class="intelebox-title"><?php esc_html_e( 'Phone field', 'international-telephone-box' ); ?> <em><?php esc_html_e( 'countries', 'international-telephone-box' ); ?></em></h1>
+        <p class="intelebox-intro"><?php esc_html_e( 'Choose which countries the phone field offers and how it looks.', 'international-telephone-box' ); ?></p>
+    </header>
+
+    <nav class="intelebox-tabs" aria-label="<?php esc_attr_e( 'Settings sections', 'international-telephone-box' ); ?>">
+        <a class="intelebox-tabs__link" href="<?php echo esc_url( $countries_url ); ?>"<?php echo 'countries' === $tab ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Countries', 'international-telephone-box' ); ?></a>
+        <a class="intelebox-tabs__link" href="<?php echo esc_url( $appearance_url ); ?>"<?php echo 'appearance' === $tab ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Appearance', 'international-telephone-box' ); ?></a>
+    </nav>
+
+    <?php
+    if ( 'appearance' === $tab ) {
+        $this->render_appearance_tab();
+    } else {
+        $this->render_countries_tab();
+    }
+    ?>
+</div>
+        <?php
+    }
+
+    /**
+     * Countries tab: which countries are offered and how the default is picked.
+     */
+    public function render_countries_tab()
+    {
         $settings  = Intelebox_Settings::get();
         $countries = Intelebox_Settings::countries();
         $mode      = $settings['country_mode'];
@@ -210,7 +267,6 @@ class Intelebox_Admin
         $initial   = $settings['initial_country'];
         $fallback  = $settings['fallback_country'];
         $geo       = $settings['geo_lookup'];
-        $rtl       = $settings['rtl_layout'];
 
         $mode_help = array(
             'all'     => __( 'Visitors can pick any country.', 'international-telephone-box' ),
@@ -218,13 +274,6 @@ class Intelebox_Admin
             'exclude' => __( 'These countries are removed from the list.', 'international-telephone-box' ),
         );
         ?>
-<div class="wrap intelebox-admin">
-    <header class="intelebox-header">
-        <p class="intelebox-eyebrow"><?php esc_html_e( 'International Telephone Box · Settings', 'international-telephone-box' ); ?></p>
-        <h1 class="intelebox-title"><?php esc_html_e( 'Phone field', 'international-telephone-box' ); ?> <em><?php esc_html_e( 'countries', 'international-telephone-box' ); ?></em></h1>
-        <p class="intelebox-intro"><?php esc_html_e( 'Choose which countries the phone field offers, which country it starts on, and how the visitor\'s country is detected.', 'international-telephone-box' ); ?></p>
-    </header>
-
     <form class="intelebox-form" method="post" action="options.php" novalidate>
         <?php settings_fields( Intelebox_Settings::OPTION_GROUP ); ?>
 
@@ -285,18 +334,6 @@ class Intelebox_Admin
                             ?>
                         </div>
                     </div>
-                </fieldset>
-
-                <fieldset class="intelebox-fieldset">
-                    <legend class="intelebox-label"><?php esc_html_e( 'Country box on right-to-left sites', 'international-telephone-box' ); ?></legend>
-                    <div class="intelebox-segmented" role="radiogroup" aria-label="<?php esc_attr_e( 'Country box on right-to-left sites', 'international-telephone-box' ); ?>">
-                        <input type="radio" class="intelebox-segmented__input" name="intelebox_settings[rtl_layout]" id="intelebox-rtl-left" value="left" <?php checked( $rtl, 'left' ); ?>>
-                        <label class="intelebox-segmented__label" for="intelebox-rtl-left"><?php esc_html_e( 'Left', 'international-telephone-box' ); ?></label>
-
-                        <input type="radio" class="intelebox-segmented__input" name="intelebox_settings[rtl_layout]" id="intelebox-rtl-right" value="right" <?php checked( $rtl, 'right' ); ?>>
-                        <label class="intelebox-segmented__label" for="intelebox-rtl-right"><?php esc_html_e( 'Right', 'international-telephone-box' ); ?></label>
-                    </div>
-                    <p class="intelebox-help"><?php esc_html_e( 'On Arabic and other right-to-left sites, the flag and dial code stay on the left by default, where the number starts: phone numbers always read left to right. Choose Right to move them to the right side of the field.', 'international-telephone-box' ); ?></p>
                 </fieldset>
             </div>
         </section>
@@ -393,7 +430,159 @@ class Intelebox_Admin
         do_action( 'intelebox_settings_sections' );
         ?>
 
-        <!-- ============================= Preview ============================= -->
+        <?php $this->render_preview_section(); ?>
+
+        <footer class="intelebox-footer">
+            <button type="submit" class="intelebox-button intelebox-button--primary"><?php esc_html_e( 'Save changes', 'international-telephone-box' ); ?></button>
+            <button type="button" class="intelebox-button intelebox-button--secondary" data-reset><?php esc_html_e( 'Reset to defaults', 'international-telephone-box' ); ?></button>
+        </footer>
+    </form>
+        <?php
+    }
+
+    /**
+     * Appearance tab: how the phone field looks.
+     */
+    public function render_appearance_tab()
+    {
+        $appearance = Intelebox_Appearance::get();
+        $display    = $appearance['display'];
+        $position   = $appearance['position'];
+        $gap        = $appearance['gap'];
+        $arrow      = $appearance['arrow'];
+        $list_width = $appearance['list_width'];
+        $search     = $appearance['search'];
+        $mobile     = $appearance['mobile'];
+        ?>
+    <form class="intelebox-form" method="post" action="options.php" novalidate>
+        <?php settings_fields( Intelebox_Appearance::OPTION_GROUP ); ?>
+
+        <!-- =========================== Country box =========================== -->
+        <section class="intelebox-section" aria-labelledby="intelebox-heading-country-box">
+            <div class="intelebox-section__aside">
+                <h2 id="intelebox-heading-country-box" class="intelebox-heading"><?php esc_html_e( 'Country box', 'international-telephone-box' ); ?></h2>
+                <p class="intelebox-help"><?php esc_html_e( 'What the country box shows, and which side it sits on.', 'international-telephone-box' ); ?></p>
+            </div>
+            <div class="intelebox-section__main">
+                <fieldset class="intelebox-fieldset">
+                    <legend class="intelebox-label"><?php esc_html_e( 'Display', 'international-telephone-box' ); ?></legend>
+                    <div class="intelebox-segmented" role="radiogroup" aria-label="<?php esc_attr_e( 'Display', 'international-telephone-box' ); ?>">
+                        <input type="radio" class="intelebox-segmented__input" name="intelebox_appearance[display]" id="intelebox-display-flag-code" value="flag_code" <?php checked( $display, 'flag_code' ); ?>>
+                        <label class="intelebox-segmented__label" for="intelebox-display-flag-code"><?php esc_html_e( 'Flag + code', 'international-telephone-box' ); ?></label>
+
+                        <input type="radio" class="intelebox-segmented__input" name="intelebox_appearance[display]" id="intelebox-display-flag" value="flag" <?php checked( $display, 'flag' ); ?>>
+                        <label class="intelebox-segmented__label" for="intelebox-display-flag"><?php esc_html_e( 'Flag only', 'international-telephone-box' ); ?></label>
+
+                        <input type="radio" class="intelebox-segmented__input" name="intelebox_appearance[display]" id="intelebox-display-code" value="code" <?php checked( $display, 'code' ); ?>>
+                        <label class="intelebox-segmented__label" for="intelebox-display-code"><?php esc_html_e( 'Dial code only', 'international-telephone-box' ); ?></label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="intelebox-fieldset">
+                    <legend class="intelebox-label"><?php esc_html_e( 'Position', 'international-telephone-box' ); ?></legend>
+                    <div class="intelebox-segmented" role="radiogroup" aria-label="<?php esc_attr_e( 'Position', 'international-telephone-box' ); ?>">
+                        <input type="radio" class="intelebox-segmented__input" name="intelebox_appearance[position]" id="intelebox-position-left" value="left" <?php checked( $position, 'left' ); ?>>
+                        <label class="intelebox-segmented__label" for="intelebox-position-left"><?php esc_html_e( 'Left', 'international-telephone-box' ); ?></label>
+
+                        <input type="radio" class="intelebox-segmented__input" name="intelebox_appearance[position]" id="intelebox-position-right" value="right" <?php checked( $position, 'right' ); ?>>
+                        <label class="intelebox-segmented__label" for="intelebox-position-right"><?php esc_html_e( 'Right', 'international-telephone-box' ); ?></label>
+                    </div>
+                    <p class="intelebox-help"><?php esc_html_e( 'On every site, left-to-right or right-to-left. The number never overlaps the box.', 'international-telephone-box' ); ?></p>
+                </fieldset>
+            </div>
+        </section>
+
+        <!-- ============================= Spacing ============================= -->
+        <section class="intelebox-section" aria-labelledby="intelebox-heading-spacing">
+            <div class="intelebox-section__aside">
+                <h2 id="intelebox-heading-spacing" class="intelebox-heading"><?php esc_html_e( 'Spacing', 'international-telephone-box' ); ?></h2>
+                <p class="intelebox-help"><?php esc_html_e( 'Extra space between the country box and the number, on top of what is already reserved.', 'international-telephone-box' ); ?></p>
+            </div>
+            <div class="intelebox-section__main">
+                <div class="intelebox-field">
+                    <label class="intelebox-label" for="intelebox-gap"><?php esc_html_e( 'Gap', 'international-telephone-box' ); ?></label>
+                    <div class="intelebox-input-suffix">
+                        <input type="number" class="intelebox-input" id="intelebox-gap" name="intelebox_appearance[gap]" min="0" max="40" step="1" value="<?php echo esc_attr( $gap ); ?>" inputmode="numeric">
+                        <span class="intelebox-input-suffix__unit" aria-hidden="true"><?php esc_html_e( 'px', 'international-telephone-box' ); ?></span>
+                    </div>
+                    <p class="intelebox-help"><?php esc_html_e( '0 to 40 pixels.', 'international-telephone-box' ); ?></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================ List ============================= -->
+        <section class="intelebox-section" aria-labelledby="intelebox-heading-list">
+            <div class="intelebox-section__aside">
+                <h2 id="intelebox-heading-list" class="intelebox-heading"><?php esc_html_e( 'List', 'international-telephone-box' ); ?></h2>
+                <p class="intelebox-help"><?php esc_html_e( 'The country dropdown list.', 'international-telephone-box' ); ?></p>
+            </div>
+            <div class="intelebox-section__main">
+                <fieldset class="intelebox-fieldset">
+                    <legend class="intelebox-label"><?php esc_html_e( 'List width', 'international-telephone-box' ); ?></legend>
+                    <div class="intelebox-segmented" role="radiogroup" aria-label="<?php esc_attr_e( 'List width', 'international-telephone-box' ); ?>">
+                        <input type="radio" class="intelebox-segmented__input" name="intelebox_appearance[list_width]" id="intelebox-list-auto" value="auto" <?php checked( $list_width, 'auto' ); ?>>
+                        <label class="intelebox-segmented__label" for="intelebox-list-auto"><?php esc_html_e( 'Fit country names', 'international-telephone-box' ); ?></label>
+
+                        <input type="radio" class="intelebox-segmented__input" name="intelebox_appearance[list_width]" id="intelebox-list-field" value="field" <?php checked( $list_width, 'field' ); ?>>
+                        <label class="intelebox-segmented__label" for="intelebox-list-field"><?php esc_html_e( 'Same as field', 'international-telephone-box' ); ?></label>
+                    </div>
+                </fieldset>
+
+                <div class="intelebox-field">
+                    <input type="hidden" name="intelebox_appearance[search]" value="0">
+                    <label class="intelebox-toggle" for="intelebox-search">
+                        <input type="checkbox" role="switch" class="intelebox-toggle__input" id="intelebox-search" name="intelebox_appearance[search]" value="1" <?php checked( $search, true ); ?>>
+                        <span class="intelebox-toggle__track" aria-hidden="true"></span>
+                        <span class="intelebox-toggle__label"><?php esc_html_e( 'Show search box', 'international-telephone-box' ); ?></span>
+                    </label>
+                    <p class="intelebox-help"><?php esc_html_e( 'Let visitors search countries by name or dial code.', 'international-telephone-box' ); ?></p>
+                </div>
+
+                <fieldset class="intelebox-fieldset">
+                    <legend class="intelebox-label"><?php esc_html_e( 'On small screens', 'international-telephone-box' ); ?></legend>
+                    <div class="intelebox-segmented" role="radiogroup" aria-label="<?php esc_attr_e( 'On small screens', 'international-telephone-box' ); ?>">
+                        <input type="radio" class="intelebox-segmented__input" name="intelebox_appearance[mobile]" id="intelebox-mobile-dropdown" value="dropdown" <?php checked( $mobile, 'dropdown' ); ?>>
+                        <label class="intelebox-segmented__label" for="intelebox-mobile-dropdown"><?php esc_html_e( 'Dropdown', 'international-telephone-box' ); ?></label>
+
+                        <input type="radio" class="intelebox-segmented__input" name="intelebox_appearance[mobile]" id="intelebox-mobile-fullscreen" value="fullscreen" <?php checked( $mobile, 'fullscreen' ); ?>>
+                        <label class="intelebox-segmented__label" for="intelebox-mobile-fullscreen"><?php esc_html_e( 'Full screen', 'international-telephone-box' ); ?></label>
+                    </div>
+                </fieldset>
+            </div>
+        </section>
+
+        <!-- ================================ Arrow ============================ -->
+        <section class="intelebox-section" aria-labelledby="intelebox-heading-arrow">
+            <div class="intelebox-section__aside">
+                <h2 id="intelebox-heading-arrow" class="intelebox-heading"><?php esc_html_e( 'Arrow', 'international-telephone-box' ); ?></h2>
+                <p class="intelebox-help"><?php esc_html_e( 'The dropdown arrow on the country box.', 'international-telephone-box' ); ?></p>
+            </div>
+            <div class="intelebox-section__main">
+                <input type="hidden" name="intelebox_appearance[arrow]" value="0">
+                <label class="intelebox-toggle" for="intelebox-arrow">
+                    <input type="checkbox" role="switch" class="intelebox-toggle__input" id="intelebox-arrow" name="intelebox_appearance[arrow]" value="1" <?php checked( $arrow, true ); ?>>
+                    <span class="intelebox-toggle__track" aria-hidden="true"></span>
+                    <span class="intelebox-toggle__label"><?php esc_html_e( 'Show dropdown arrow', 'international-telephone-box' ); ?></span>
+                </label>
+            </div>
+        </section>
+
+        <?php $this->render_preview_section(); ?>
+
+        <footer class="intelebox-footer">
+            <button type="submit" class="intelebox-button intelebox-button--primary"><?php esc_html_e( 'Save changes', 'international-telephone-box' ); ?></button>
+            <button type="button" class="intelebox-button intelebox-button--secondary" data-reset><?php esc_html_e( 'Reset to defaults', 'international-telephone-box' ); ?></button>
+        </footer>
+    </form>
+        <?php
+    }
+
+    /**
+     * The shared live-preview section (same component on both tabs).
+     */
+    public function render_preview_section()
+    {
+        ?>
         <section class="intelebox-section" aria-labelledby="intelebox-heading-preview">
             <div class="intelebox-section__aside">
                 <h2 id="intelebox-heading-preview" class="intelebox-heading"><?php esc_html_e( 'Preview', 'international-telephone-box' ); ?></h2>
@@ -406,13 +595,6 @@ class Intelebox_Admin
                 </div>
             </div>
         </section>
-
-        <footer class="intelebox-footer">
-            <button type="submit" class="intelebox-button intelebox-button--primary"><?php esc_html_e( 'Save changes', 'international-telephone-box' ); ?></button>
-            <button type="button" class="intelebox-button intelebox-button--secondary" data-reset><?php esc_html_e( 'Reset to defaults', 'international-telephone-box' ); ?></button>
-        </footer>
-    </form>
-</div>
         <?php
     }
 }
