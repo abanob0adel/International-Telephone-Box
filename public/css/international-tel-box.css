@@ -79,6 +79,22 @@
   text-transform: none;
 }
 
+/* Form themes that restyle everything inside the form (e.g. Gravity Forms'
+   Orbital theme) collapse the flag and reveal the list's screen-reader text.
+   Restore the library's own values on our fields and lists. */
+.intelebox-iti .iti__flag:not(.iti__globe) {
+  width: var(--iti-flag-width) !important;
+  height: var(--iti-flag-height) !important;
+  background-image: image-set(var(--iti-path-flags-1x) 1x, var(--iti-path-flags-2x) 2x) !important;
+}
+.intelebox-iti .iti__a11y-text {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(1px, 1px, 1px, 1px) !important;
+}
+
 /* Fields that filled their row before being enhanced stay full width. */
 .intelebox-iti.intelebox-iti--full {
   display: block;

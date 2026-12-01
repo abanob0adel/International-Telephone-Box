@@ -4,7 +4,7 @@ Tags: telephone, international, phone, validation, woocommerce
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -131,6 +131,10 @@ This plugin connects to the following external service:
 
 == Changelog ==
 
+= 1.4.1 =
+* Fixed: in Gravity Forms (and other form plugins whose theme restyles everything inside the form), the country list lost its flags and showed hidden screen-reader text such as "No results found". The list now opens outside the form's styles, and the flag and hidden text are protected.
+* New plugin banner and icon.
+
 = 1.4.0 =
 * New: WooCommerce integration for the classic checkout, the Checkout block and My Account → Addresses. Phone numbers are validated on the server and saved on orders in E.164.
 * New: the phone country follows the billing country while the phone field is empty.
@@ -186,6 +190,9 @@ This plugin connects to the following external service:
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.4.1 =
+Fixes the country list's layout inside Gravity Forms and similar form themes.
 
 = 1.4.0 =
 Adds WooCommerce support (classic checkout, Checkout block, My Account) with server-side validation, fixes the Gravity Forms duplicate flag and improves right-to-left sites. Server-side validation needs PHP 8.1+.
