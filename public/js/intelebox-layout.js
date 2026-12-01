@@ -91,7 +91,7 @@ window.inteleboxLayout = (function () {
    *
    *   display=flag_code -> showFlags + separateDialCode
    *   display=flag      -> showFlags, no separateDialCode
-   *   display=code      -> no flags, separateDialCode
+   *   display=code      -> no flags, separateDialCode, containerClass intelebox-code-only
    *   position=right    -> containerClass intelebox-box-right (any page direction)
    *   arrow=false       -> containerClass intelebox-no-arrow
    *   list_width        -> matchDropdownWidth (auto -> false, field -> true)
@@ -109,6 +109,7 @@ window.inteleboxLayout = (function () {
     const classes = ["intelebox-iti"];
     if (a.position === "right") classes.push("intelebox-box-right");
     if (!a.arrow) classes.push("intelebox-no-arrow");
+    if (a.display === "code") classes.push("intelebox-code-only");
 
     const opts = Object.assign({}, SHARED_OPTIONS, {
       showFlags: a.display !== "code",

@@ -150,6 +150,12 @@
   padding-right: calc(var(--intelebox-pad) + var(--intelebox-gap, 0px)) !important;
 }
 
+/* Dial code only (setting "Display: Dial code only"). With flags off,
+   intl-tel-input shows a globe icon in the box; hide it so only the code shows. */
+.intelebox-iti.intelebox-code-only .iti__selected-country .iti__globe {
+  display: none;
+}
+
 /* No arrow (setting "Arrow: off"). A hidden element takes no space, and
    intl-tel-input measures the box after it is hidden, so no gap is left. */
 .intelebox-iti.intelebox-no-arrow .iti__arrow {
