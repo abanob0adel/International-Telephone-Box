@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Clash Display"; src: url("../site/ClashDisplay-Variable.woff2") format("woff2"); font-weight: 200 700; }
+  @font-face { font-family: "JetBrains Mono"; src: url("file:///Users/abanobadel/orca/International-Telephone-Box/public/admin/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 256px; height: 256px; overflow: hidden; background: #1a1917; }
+  .wrap { position: relative; width: 256px; height: 256px; }
+  svg.globe { position: absolute; inset: 0; }
+  .plus { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-54%); text-align: center;
+          font: 500 150px/1 "Clash Display", sans-serif; color: #c9915a; letter-spacing: -0.04em; }
+  .tag { position: absolute; left: 0; right: 0; bottom: 26px; text-align: center;
+         font: 500 15px/1 "JetBrains Mono", monospace; letter-spacing: .32em; color: #f4f1ea; padding-left: .32em; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <svg class="globe" viewBox="0 0 256 256" fill="none" stroke="#f4f1ea" stroke-opacity=".22" stroke-width="1.5">
+      <circle cx="128" cy="116" r="86"/>
+      <ellipse cx="128" cy="116" rx="40" ry="86"/>
+      <line x1="42" y1="116" x2="214" y2="116"/>
+      <path d="M53 76 Q128 92 203 76"/>
+      <path d="M53 156 Q128 140 203 156"/>
+    </svg>
+    <div class="plus">+</div>
+    <div class="tag">TEL</div>
+  </div>
+</body>
+</html>

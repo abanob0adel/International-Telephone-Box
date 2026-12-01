@@ -3,8 +3,15 @@
  * preview always matches what visitors see.
  */
 window.inteleboxLayout = (function () {
-  // Containers that clip overflow, where the country list must be detached to <body>.
-  const CLIPPING_PARENTS = ".elementor-popup-modal, .dialog-widget, [role=dialog], .modal";
+  // Where the country list must be detached to <body>:
+  // - containers that clip overflow (popups, dialogs);
+  // - form plugins whose theme CSS restyles everything inside the form, which
+  //   strips the list's flags and shows its hidden screen-reader text
+  //   (Gravity Forms' Orbital theme, WPForms, Formidable, Fluent Forms).
+  const DETACH_LIST_INSIDE = [
+    ".elementor-popup-modal", ".dialog-widget", "[role=dialog]", ".modal",
+    ".gform_wrapper", ".gform-theme--framework", ".wpforms-container", ".frm_forms", ".fluentform",
+  ].join(", ");
 
   const mirrored = new WeakSet();
 
@@ -24,7 +31,7 @@ window.inteleboxLayout = (function () {
       // Country names in the page language, e.g. Arabic on an Arabic site.
       countryNameLocale: document.documentElement.lang || "en",
     };
-    if (input.closest(CLIPPING_PARENTS)) {
+    if (input.closest(DETACH_LIST_INSIDE)) {
       opts.dropdownParent = input.ownerDocument.body;
     }
     return opts;
