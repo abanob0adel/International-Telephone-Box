@@ -4,7 +4,7 @@ Tags: telephone, international, phone, validation, woocommerce
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -131,6 +131,9 @@ This plugin connects to the following external service:
 
 == Changelog ==
 
+= 1.4.2 =
+* Fixed: when a theme or form plugin forces input padding (for example with `!important` on Contact Form 7 fields), the number was typed under the flag and dial code. The space next to the country box is now always kept, on the left or on the right.
+
 = 1.4.1 =
 * Fixed: in Gravity Forms (and other form plugins whose theme restyles everything inside the form), the country list lost its flags and showed hidden screen-reader text such as "No results found". The list now opens outside the form's styles, and the flag and hidden text are protected.
 * New plugin banner and icon.
@@ -190,6 +193,9 @@ This plugin connects to the following external service:
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.4.2 =
+Keeps the phone number clear of the flag and dial code when a theme forces input padding.
 
 = 1.4.1 =
 Fixes the country list's layout inside Gravity Forms and similar form themes.

@@ -137,3 +137,15 @@
 .intelebox-rtl input.iti__tel-input {
   text-align: right;
 }
+
+/* Room for the country box, so the number never runs under the flag and dial
+   code, even when the theme or form plugin forces input padding with
+   !important. intelebox-layout.js sets --intelebox-pad from the width
+   intl-tel-input measures. The extra classes raise specificity above typical
+   theme rules such as `.wpcf7 input[type="tel"]`. */
+.intelebox-iti.iti:not(.intelebox-rtl) input.iti__tel-input.intelebox-padded {
+  padding-left: var(--intelebox-pad) !important;
+}
+.intelebox-iti.iti.intelebox-rtl input.iti__tel-input.intelebox-padded {
+  padding-right: var(--intelebox-pad) !important;
+}

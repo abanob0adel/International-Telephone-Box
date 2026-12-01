@@ -13,7 +13,7 @@ window.inteleboxLayout = (function () {
     ".gform_wrapper", ".gform-theme--framework", ".wpforms-container", ".frm_forms", ".fluentform",
   ].join(", ");
 
-  const mirrored = new WeakSet();
+  const locked = new WeakSet();
 
   /**
    * Extra intl-tel-input options that depend on where the field sits.
@@ -38,30 +38,28 @@ window.inteleboxLayout = (function () {
   }
 
   /**
-   * intl-tel-input writes the country box width into the input's padding-left,
-   * including after every country change. In the right-hand layout that padding
-   * belongs on the right.
+   * intl-tel-input reserves room for the country box by writing its width into
+   * the input's inline padding-left, including after every country change.
+   * Themes and form plugins often override input padding with !important, which
+   * puts the number under the flag and dial code. Move that width into the
+   * --intelebox-pad variable instead; international-tel-box.css applies it with
+   * !important on the box's side (left, or right in the right-hand RTL layout).
    *
    * @param {HTMLInputElement} input
    */
-  function mirrorPadding(input) {
-    if (mirrored.has(input)) return;
-    mirrored.add(input);
+  function lockPadding(input) {
+    if (locked.has(input)) return;
+    locked.add(input);
 
-    const swap = function () {
-      const pad = input.style.paddingLeft;
-      if (input.closest(".intelebox-rtl")) {
-        if (pad) {
-          input.style.paddingRight = pad;
-          input.style.paddingLeft = "";
-        }
-      } else if (input.style.paddingRight && pad) {
-        // Re-initialised in the left-hand layout (settings preview): drop our copy.
-        input.style.paddingRight = "";
-      }
+    const update = function () {
+      const width = input.style.paddingLeft;
+      if (!width) return;
+      input.style.removeProperty("padding-left");
+      input.style.setProperty("--intelebox-pad", width);
+      input.classList.add("intelebox-padded");
     };
-    new MutationObserver(swap).observe(input, { attributes: true, attributeFilter: ["style"] });
-    swap();
+    new MutationObserver(update).observe(input, { attributes: true, attributeFilter: ["style"] });
+    update();
   }
 
   /**
@@ -80,12 +78,12 @@ window.inteleboxLayout = (function () {
     const sameSide = pageRtl === boxOnRight;
 
     const update = function () {
-      const width = input.style.paddingLeft || input.style.paddingRight;
+      const width = input.style.getPropertyValue("--intelebox-pad");
       field.style.setProperty("--intelebox-box-width", sameSide && width ? width : "0px");
     };
     new MutationObserver(update).observe(input, { attributes: true, attributeFilter: ["style"] });
     update();
   }
 
-  return { options: options, mirrorPadding: mirrorPadding, clearFloatingLabel: clearFloatingLabel };
+  return { options: options, lockPadding: lockPadding, clearFloatingLabel: clearFloatingLabel };
 })();

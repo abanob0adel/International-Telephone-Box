@@ -419,7 +419,7 @@
 
     // Never pass initialCountryLookup here; preview never contacts ipapi.co.
     previewIti = window.intlTelInput(previewInput, opts);
-    window.inteleboxLayout.mirrorPadding(previewInput);
+    window.inteleboxLayout.lockPadding(previewInput);
   }
 
   // ------------------------------------------------------------------ reset

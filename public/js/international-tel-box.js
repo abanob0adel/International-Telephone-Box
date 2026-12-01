@@ -177,9 +177,7 @@ function initializeInternationalTelephoneBox(context = document) {
     if (fullWidth) {
       phoneInput.closest(".iti").classList.add("intelebox-iti--full");
     }
-    if (phoneInput.closest(".intelebox-rtl")) {
-      window.inteleboxLayout.mirrorPadding(phoneInput);
-    }
+    window.inteleboxLayout.lockPadding(phoneInput);
     window.inteleboxLayout.clearFloatingLabel(phoneInput);
 
     // Let integrations (e.g. WooCommerce) react once intl-tel-input is ready.
