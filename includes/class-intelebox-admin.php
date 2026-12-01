@@ -227,7 +227,7 @@ class Intelebox_Admin
 <div class="wrap intelebox-admin">
     <header class="intelebox-header">
         <p class="intelebox-eyebrow"><?php esc_html_e( 'International Telephone Box · Settings', 'international-telephone-box' ); ?></p>
-        <h1 class="intelebox-title"><?php esc_html_e( 'Phone field', 'international-telephone-box' ); ?> <em><?php esc_html_e( 'countries', 'international-telephone-box' ); ?></em></h1>
+        <h1 class="intelebox-title"><?php esc_html_e( 'Phone field', 'international-telephone-box' ); ?> <em><?php echo 'appearance' === $tab ? esc_html__( 'appearance', 'international-telephone-box' ) : esc_html__( 'countries', 'international-telephone-box' ); ?></em></h1>
         <p class="intelebox-intro"><?php esc_html_e( 'Choose which countries the phone field offers and how it looks.', 'international-telephone-box' ); ?></p>
     </header>
 

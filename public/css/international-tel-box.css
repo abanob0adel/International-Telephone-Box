@@ -150,11 +150,8 @@
   padding-right: calc(var(--intelebox-pad) + var(--intelebox-gap, 0px)) !important;
 }
 
-/* No arrow (setting "Arrow: off"): hide it and leave no empty gap. */
+/* No arrow (setting "Arrow: off"). A hidden element takes no space, and
+   intl-tel-input measures the box after it is hidden, so no gap is left. */
 .intelebox-iti.intelebox-no-arrow .iti__arrow {
   display: none;
-}
-.intelebox-iti.intelebox-no-arrow .iti__arrow {
-  margin-left: 0;
-  margin-right: 0;
 }
