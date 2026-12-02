@@ -15,6 +15,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 function intelebox_uninstall_delete_option() {
     delete_option( 'intelebox_settings' );
     delete_option( 'intelebox_appearance' );
+    delete_option( 'intelebox_installed_at' );
 }
 
 if ( is_multisite() ) {
@@ -29,6 +30,10 @@ if ( is_multisite() ) {
 
     delete_site_option( 'intelebox_settings' );
     delete_site_option( 'intelebox_appearance' );
+    delete_site_option( 'intelebox_installed_at' );
 } else {
     intelebox_uninstall_delete_option();
 }
+
+// Review notice state, for every user (user meta is shared by the whole network).
+delete_metadata( 'user', 0, 'intelebox_review_notice', '', true );

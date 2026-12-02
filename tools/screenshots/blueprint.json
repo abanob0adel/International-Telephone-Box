@@ -1,0 +1,59 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/wp-admin/",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "login": true,
+  "features": {
+    "networking": true
+  },
+  "steps": [
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "woocommerce"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "international-telephone-box/international-telephone-box.php"
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "contact-form-7"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php\nrequire_once '/wordpress/wp-load.php';\n\n// One example product, found by its SKU in the demo mu-plugin.\n$product = new WC_Product_Simple();\n$product->set_name( 'Example T-shirt' );\n$product->set_sku( 'intelebox-demo' );\n$product->set_status( 'publish' );\n$product->set_regular_price( '10' );\n$product->save();\n\n// The classic checkout, at /classic-checkout/. WooCommerce's own /checkout/ page is the Checkout block.\nwp_insert_post( array(\n\t'post_type'    => 'page',\n\t'post_status'  => 'publish',\n\t'post_title'   => 'Classic checkout',\n\t'post_name'    => 'classic-checkout',\n\t'post_content' => '[woocommerce_checkout]',\n) );\n\nupdate_option( 'woocommerce_cod_settings', array(\n\t'enabled'            => 'yes',\n\t'title'              => 'Cash on delivery',\n\t'description'        => '',\n\t'instructions'       => '',\n\t'enable_for_methods' => array(),\n\t'enable_for_virtual' => 'yes',\n) );\nupdate_option( 'woocommerce_calc_taxes', 'no' );\nupdate_option( 'woocommerce_enable_guest_checkout', 'yes' );\nupdate_option( 'woocommerce_coming_soon', 'no' );\nwp_cache_flush();\n"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php\nrequire_once '/wordpress/wp-load.php';\nkses_remove_filters();\n$form_id = wp_insert_post( array( 'post_type' => 'wpcf7_contact_form', 'post_status' => 'publish', 'post_title' => 'Contact' ) );\nupdate_post_meta( $form_id, '_form', \"<label>Your name\\n[text* your-name]</label>\\n<label>Email\\n[email* your-email]</label>\\n<label>Phone\\n[tel* your-phone]</label>\\n[submit \\\"Send\\\"]\" );\nupdate_post_meta( $form_id, '_mail', array( 'subject' => 'Contact', 'sender' => 'wordpress@localhost', 'body' => '[your-phone]', 'recipient' => 'admin@localhost', 'additional_headers' => '', 'attachments' => '', 'use_html' => 0, 'exclude_blank' => 0 ) );\nwp_insert_post( array(\n\t'post_type'    => 'page',\n\t'post_status'  => 'publish',\n\t'post_title'   => 'Contact us',\n\t'post_name'    => 'contact',\n\t'post_content' => '[contact-form-7 id=\"' . $form_id . '\"]',\n) );\n"
+    },
+    {
+      "step": "writeFile",
+      "path": "/wordpress/wp-content/mu-plugins/intelebox-demo.php",
+      "data": "<?php\n/**\n * Demo only: keep the example product in the cart, so the checkout shows the phone field at once.\n */\nadd_action(\n\t'template_redirect',\n\tfunction () {\n\t\tif ( ! function_exists( 'WC' ) || ! WC()->cart || ! is_checkout() || ! WC()->cart->is_empty() ) {\n\t\t\treturn;\n\t\t}\n\t\t$product_id = wc_get_product_id_by_sku( 'intelebox-demo' );\n\t\tif ( $product_id ) {\n\t\t\tWC()->cart->add_to_cart( $product_id );\n\t\t}\n\t},\n\t5\n);\n\n// Demo only: show the phone field right under the name, so visitors see it at once.\nadd_filter(\n\t'woocommerce_billing_fields',\n\tfunction ( $fields ) {\n\t\tif ( isset( $fields['billing_phone'] ) ) {\n\t\t\t$fields['billing_phone']['priority'] = 25;\n\t\t}\n\t\treturn $fields;\n\t}\n);\n"
+    },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "woocommerce_checkout_phone_field": "required",
+        "woocommerce_checkout_company_field": "hidden",
+        "woocommerce_checkout_address_2_field": "optional"
+      }
+    }
+  ]
+}

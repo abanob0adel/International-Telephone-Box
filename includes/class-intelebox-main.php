@@ -21,6 +21,9 @@ class Intelebox_Main
         if ( is_admin() ) {
             require_once INTELEBOX_PLUGIN_DIR . 'includes/class-intelebox-admin.php';
             new Intelebox_Admin();
+
+            require_once INTELEBOX_PLUGIN_DIR . 'includes/class-intelebox-review-notice.php';
+            new Intelebox_Review_Notice();
         }
     }
 

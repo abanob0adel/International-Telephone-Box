@@ -3,8 +3,8 @@
 /**
  * Plugin Name: International Telephone Box
  * Plugin URI: https://wordpress.org/plugins/international-telephone-box/
- * Description: A WordPress plugin for handling international telephone numbers with geo location.
- * Version: 1.5.0
+ * Description: Country flags, dial codes and real validation for every phone field, including WooCommerce checkout, Contact Form 7, Gravity Forms and Elementor forms.
+ * Version: 1.5.1
  * Requires at least: 5.0
  * Requires PHP: 7.4
  * WC requires at least: 9.9
@@ -23,7 +23,7 @@ if (! defined('WPINC')) {
 }
 
 // Define plugin constants
-define('INTELEBOX_VERSION', '1.5.0');
+define('INTELEBOX_VERSION', '1.5.1');
 define('INTELEBOX_INTL_TEL_INPUT_VERSION', '29.5.12');
 define('INTELEBOX_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('INTELEBOX_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -41,3 +41,13 @@ function intelebox_run_plugin()
     $plugin->run();
 }
 intelebox_run_plugin();
+
+/**
+ * Record the install time for the review notice.
+ */
+function intelebox_activate()
+{
+    require_once INTELEBOX_PLUGIN_DIR . 'includes/class-intelebox-review-notice.php';
+    \International_Telephone_Box\Intelebox_Review_Notice::record_install_time();
+}
+register_activation_hook(__FILE__, 'intelebox_activate');

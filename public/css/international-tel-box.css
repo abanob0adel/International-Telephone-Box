@@ -96,6 +96,12 @@
 }
 
 /* Fields that filled their row before being enhanced stay full width. */
+/* The dial code uses the number's font (variables set by international-tel-box.js). */
+.intelebox-iti .iti__selected-dial-code {
+  font-size: var(--intelebox-input-font-size, inherit);
+  font-family: var(--intelebox-input-font-family, inherit);
+}
+
 .intelebox-iti.intelebox-iti--full {
   display: block;
   width: 100%;

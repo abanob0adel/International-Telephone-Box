@@ -712,6 +712,31 @@ body.intelebox-admin-page .notice-dismiss {
     color: var(--ib-muted);
 }
 
+/* Review request: a notice line (2px start rule) with the standard buttons. */
+.intelebox-admin .intelebox-review {
+    margin: 0 0 32px;
+    padding-block: 4px;
+    padding-inline-start: 16px;
+    border-inline-start: 2px solid var(--ib-accent);
+}
+
+.intelebox-admin .intelebox-review__text {
+    margin: 0 0 16px;
+    color: var(--ib-text);
+}
+
+.intelebox-admin .intelebox-review__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+}
+
+.intelebox-admin .intelebox-review .intelebox-button {
+    text-decoration: none;
+}
+
 /* ------------------------------------------------------------ responsive */
 
 @media (max-width: 781px) {

@@ -292,6 +292,11 @@ class Intelebox_Admin
     <?php
     // WordPress prints "Settings saved" by itself only on pages under Settings.
     settings_errors();
+
+    /**
+     * Fires under the title of every Phone Box page, for the plugin's own notices.
+     */
+    do_action( 'intelebox_admin_notices' );
     ?>
 
     <nav class="intelebox-tabs" aria-label="<?php esc_attr_e( 'Settings sections', 'international-telephone-box' ); ?>">
