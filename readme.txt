@@ -197,6 +197,8 @@ This plugin connects to the following external service:
 = 1.5.1 =
 * New: a one-time, dismissible request for a WordPress.org review on the Phone Box pages, after 14 days.
 * Changed: clearer plugin description.
+* Fixed: the dial code now uses the same font and size as the number.
+* Fixed: in Contact Form 7 (and other forms that wrap the field in an inline element), the phone field no longer stretches wider than the other fields.
 
 = 1.5.0 =
 * New: the plugin has its own **Phone Box** menu in the dashboard, with Countries and Appearance pages, ready for more sections. Links to the old Settings page redirect there.
@@ -266,7 +268,7 @@ This plugin connects to the following external service:
 == Upgrade Notice ==
 
 = 1.5.1 =
-Clearer plugin description and a one-time, dismissible review request on the Phone Box pages.
+The dial code matches the number's font, Contact Form 7 phone fields keep their width, a clearer plugin description and a one-time, dismissible review request on the Phone Box pages.
 
 = 1.5.0 =
 The settings moved to their own **Phone Box** menu, with a new Appearance page. The "country box on right-to-left sites" setting moved there and is renamed **Position**; it now applies to every site (not only right-to-left pages). Existing sites keep their current choice automatically. Countries and Appearance are saved separately. Includes the 1.4.2 padding fix.

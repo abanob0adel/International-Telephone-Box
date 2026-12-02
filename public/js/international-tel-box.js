@@ -106,13 +106,25 @@ function initializeInternationalTelephoneBox(context = document) {
 
     // intl-tel-input's container shrinks to fit, so a field that filled its
     // row (WooCommerce, Gravity Forms) would get narrower. Keep it full width.
-    const fullWidth =
-      phoneInput.offsetWidth >= phoneInput.parentElement.clientWidth - 4;
+    // Measure against the nearest block box: an inline parent (Contact Form 7's
+    // wrapping <span>) has no width and made every field "full".
+    let row = phoneInput.parentElement;
+    while (row.parentElement && getComputedStyle(row).display === "inline") {
+      row = row.parentElement;
+    }
+    const fullWidth = phoneInput.offsetWidth >= row.clientWidth - 4;
 
     const wrapper = document.createElement("div");
     wrapper.className = "phone-input-wrapper";
     phoneInput.parentNode.insertBefore(wrapper, phoneInput);
     wrapper.appendChild(phoneInput);
+
+    // The dial code sits outside the input and would inherit the page's text
+    // font; give it the number's font instead (set before init, so the
+    // reserved padding is measured with it).
+    const inputStyle = getComputedStyle(phoneInput);
+    wrapper.style.setProperty("--intelebox-input-font-size", inputStyle.fontSize);
+    wrapper.style.setProperty("--intelebox-input-font-family", inputStyle.fontFamily);
 
     // The ipapi.co lookup's result falls back to the fallback country when it
     // is empty, excluded, or (in include mode) not in onlyCountries.

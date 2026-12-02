@@ -346,14 +346,11 @@ async function shot7(browser) {
   const { context, page } = await openSite(browser, SITE_AR);
   await page.goto(`${SITE_AR}/contact/`, { waitUntil: "networkidle" });
   await waitForPhone(page);
-  await page.fill('input[name="your-name"]', "Omar Hassan");
+  await page.fill('input[name="your-name"]', "عمر حسن");
   await page.fill('input[name="your-email"]', "omar@example.com");
   await pickCountry(page, "eg");
-  await typeNumber(page, "1012345678");
-  // Leave the field before opening the list: intl-tel-input closes the list
-  // when the focused input blurs. The blur turns the number into +20 1012345678.
-  await page.evaluate(() => document.querySelector('input[type="tel"]').blur());
-  await page.waitForTimeout(300);
+  // Leave the number empty: opening the list blurs the field, and a valid
+  // number would be rewritten as +20… next to the separate +20 dial code.
   await page.click(".iti__selected-country");
   await page.waitForSelector(".iti__country-selector:not(.iti__hide)");
   await page.waitForTimeout(500);
