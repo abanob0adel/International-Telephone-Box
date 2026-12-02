@@ -51,7 +51,70 @@ if ( ! function_exists( '__' ) ) {
     }
 }
 
+if ( ! function_exists( 'update_option' ) ) {
+    /**
+     * Stub of WordPress `update_option`.
+     *
+     * @param string $name     Option name.
+     * @param mixed  $value    Option value.
+     * @param mixed  $autoload Autoload flag.
+     * @return bool
+     */
+    function update_option( $name, $value, $autoload = null ) {
+        $GLOBALS['intelebox_test_options'][ $name ] = $value;
+        return true;
+    }
+}
+
+if ( ! function_exists( 'apply_filters' ) ) {
+    /**
+     * Stub of WordPress `apply_filters`.
+     *
+     * @param string $tag   Filter name.
+     * @param mixed  $value Value.
+     * @return mixed
+     */
+    function apply_filters( $tag, $value ) {
+        return $value;
+    }
+}
+
+if ( ! function_exists( 'wp_unslash' ) ) {
+    /**
+     * Stub of WordPress `wp_unslash`.
+     *
+     * @param mixed $value Value.
+     * @return mixed
+     */
+    function wp_unslash( $value ) {
+        return is_string( $value ) ? stripslashes( $value ) : $value;
+    }
+}
+
+if ( ! function_exists( 'add_settings_error' ) ) {
+    /**
+     * Stub of WordPress `add_settings_error`.
+     *
+     * @param string $setting Setting slug.
+     * @param string $code    Error code.
+     * @param string $message Message.
+     * @param string $type    Notice type.
+     */
+    function add_settings_error( $setting, $code, $message, $type = 'error' ) {
+        $GLOBALS['intelebox_test_settings_errors'][] = array(
+            'setting' => $setting,
+            'code'    => $code,
+            'message' => $message,
+            'type'    => $type,
+        );
+    }
+}
+
 require_once dirname( __DIR__ ) . '/includes/class-intelebox-settings.php';
 require_once dirname( __DIR__ ) . '/includes/class-intelebox-appearance.php';
 require_once dirname( __DIR__ ) . '/includes/class-intelebox-validator.php';
 require_once dirname( __DIR__ ) . '/includes/class-intelebox-review-notice.php';
+require_once dirname( __DIR__ ) . '/includes/otp/interface-intelebox-otp-provider.php';
+require_once dirname( __DIR__ ) . '/includes/otp/class-intelebox-otp-result.php';
+require_once dirname( __DIR__ ) . '/includes/otp/class-intelebox-otp-com.php';
+require_once dirname( __DIR__ ) . '/includes/otp/class-intelebox-otp.php';

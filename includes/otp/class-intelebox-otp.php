@@ -1,0 +1,463 @@
+<?php
+/**
+ * OTP settings, provider registry and status for International Telephone Box.
+ *
+ * @package International_Telephone_Box
+ */
+
+namespace International_Telephone_Box;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+/**
+ * Class Intelebox_OTP
+ *
+ * Owns three options:
+ *
+ * - `intelebox_otp` (autoload yes): the public settings.
+ * - `intelebox_otp_api_key` (autoload no): the provider secret. Never printed.
+ * - `intelebox_otp_last_error` (autoload no): the last serious provider error.
+ *
+ * Every value is sanitised on save and re-validated on read, like
+ * `Intelebox_Settings` and `Intelebox_Appearance`.
+ */
+class Intelebox_OTP
+{
+
+    /**
+     * Settings option name.
+     */
+    const OPTION_NAME = 'intelebox_otp';
+
+    /**
+     * Settings API group for the OTP page.
+     */
+    const OPTION_GROUP = 'intelebox_otp_group';
+
+    /**
+     * API key option name (autoload no).
+     */
+    const API_KEY_OPTION = 'intelebox_otp_api_key';
+
+    /**
+     * Last provider error option name (autoload no).
+     */
+    const LAST_ERROR_OPTION = 'intelebox_otp_last_error';
+
+    /**
+     * Provider used when none is stored or the stored one is gone.
+     */
+    const PROVIDER_DEFAULT = 'otp_com';
+
+    /**
+     * Allowed values for `if_unavailable`.
+     */
+    const IF_UNAVAILABLE = array( 'allow', 'block' );
+
+    /**
+     * Every error code a provider result may carry.
+     */
+    const ERROR_CODES = array(
+        '',
+        'bad_key',
+        'no_balance',
+        'blocked',
+        'no_channel',
+        'invalid_number',
+        'rate_limited',
+        'wrong_code',
+        'expired',
+        'too_many_attempts',
+        'unavailable',
+    );
+
+    /**
+     * Errors worth showing on the OTP page and keeping for 10 minutes.
+     */
+    const LOGGED_ERRORS = array( 'bad_key', 'no_balance', 'blocked', 'unavailable' );
+
+    /**
+     * Register the settings and the private options.
+     *
+     * Hooked on `admin_init`.
+     */
+    public static function register_settings()
+    {
+        register_setting(
+            self::OPTION_GROUP,
+            self::OPTION_NAME,
+            array(
+                'type'              => 'array',
+                'sanitize_callback' => array( self::class, 'sanitize' ),
+                'default'           => self::defaults(),
+                'show_in_rest'      => false,
+            )
+        );
+
+        register_setting(
+            self::OPTION_GROUP,
+            self::API_KEY_OPTION,
+            array(
+                'type'              => 'string',
+                'sanitize_callback' => array( self::class, 'sanitize_api_key' ),
+                'show_in_rest'      => false,
+                'autoload'          => false,
+            )
+        );
+
+        // WordPress versions before 6.6 ignore the `autoload` argument above.
+        // Creating the options with autoload "no" now means later updates keep it.
+        if ( false === get_option( self::API_KEY_OPTION, false ) ) {
+            add_option( self::API_KEY_OPTION, '', '', 'no' );
+        }
+        if ( false === get_option( self::LAST_ERROR_OPTION, false ) ) {
+            add_option( self::LAST_ERROR_OPTION, array(), '', 'no' );
+        }
+    }
+
+    /**
+     * Defaults for every public key.
+     *
+     * @return array
+     */
+    public static function defaults(): array
+    {
+        return array(
+            'enabled'        => false,
+            'provider'       => self::PROVIDER_DEFAULT,
+            // Server-side checks.
+            'woocommerce'    => true,
+            'cf7'            => true,
+            // Browser-only check.
+            'other_forms'    => false,
+            'if_unavailable' => 'allow',
+        );
+    }
+
+    /**
+     * Read the stored settings, merged over defaults and re-validated.
+     *
+     * @return array
+     */
+    public static function get(): array
+    {
+        $stored = get_option( self::OPTION_NAME, array() );
+
+        if ( ! is_array( $stored ) ) {
+            $stored = array();
+        }
+
+        return self::sanitize( array_merge( self::defaults(), $stored ), false );
+    }
+
+    /**
+     * Sanitize callback for `register_setting`, and the single source of truth
+     * for validation. Unknown keys are dropped; bad values fall back to defaults.
+     *
+     * @param mixed $input         Raw value.
+     * @param bool  $report_errors Whether to raise `add_settings_error` notices.
+     * @return array
+     */
+    public static function sanitize( $input, bool $report_errors = true ): array
+    {
+        $defaults = self::defaults();
+        $input    = is_array( $input ) ? $input : array();
+
+        $current = get_option( self::OPTION_NAME, array() );
+        $current = is_array( $current ) ? $current : array();
+
+        $providers = self::providers();
+        $provider  = isset( $input['provider'] ) && is_string( $input['provider'] )
+            ? strtolower( trim( $input['provider'] ) )
+            : '';
+        if ( '' === $provider || ! isset( $providers[ $provider ] ) ) {
+            $provider = isset( $providers[ self::PROVIDER_DEFAULT ] )
+                ? self::PROVIDER_DEFAULT
+                : (string) array_key_first( $providers );
+        }
+
+        $if_unavailable = isset( $input['if_unavailable'] ) && is_string( $input['if_unavailable'] )
+            ? strtolower( trim( $input['if_unavailable'] ) )
+            : '';
+        if ( ! in_array( $if_unavailable, self::IF_UNAVAILABLE, true ) ) {
+            $if_unavailable = $defaults['if_unavailable'];
+        }
+
+        return array(
+            'enabled'        => self::sanitize_toggle( $input, 'enabled', $current, $defaults ),
+            'provider'       => $provider,
+            'woocommerce'    => self::sanitize_toggle( $input, 'woocommerce', $current, $defaults ),
+            'cf7'            => self::sanitize_toggle( $input, 'cf7', $current, $defaults ),
+            'other_forms'    => self::sanitize_toggle( $input, 'other_forms', $current, $defaults ),
+            'if_unavailable' => $if_unavailable,
+        );
+    }
+
+    /**
+     * Sanitize the API key field.
+     *
+     * An empty field keeps the stored key. The Remove key checkbox deletes it.
+     * A malformed key is rejected with a notice and never replaces a good one.
+     *
+     * @param mixed $value Submitted value.
+     * @return string
+     */
+    public static function sanitize_api_key( $value ): string
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php checked the nonce and capability.
+        $remove = isset( $_POST['intelebox_otp_remove_key'] ) && '1' === (string) $_POST['intelebox_otp_remove_key'];
+
+        if ( $remove ) {
+            return '';
+        }
+
+        $value = is_string( $value ) ? trim( wp_unslash( $value ) ) : '';
+        $stored = self::api_key();
+
+        if ( '' === $value ) {
+            return $stored;
+        }
+
+        $provider = self::provider();
+        $error    = $provider ? $provider->validate_key( $value ) : '';
+
+        if ( '' !== $error ) {
+            if ( function_exists( 'add_settings_error' ) ) {
+                add_settings_error( self::API_KEY_OPTION, 'intelebox_otp_invalid_key', $error, 'error' );
+            }
+            return $stored;
+        }
+
+        return $value;
+    }
+
+    /**
+     * All registered providers, keyed by id.
+     *
+     * @return array<string, Intelebox_OTP_Provider>
+     */
+    public static function providers(): array
+    {
+        $providers = array(
+            self::PROVIDER_DEFAULT => new Intelebox_OTP_Com(),
+        );
+
+        /**
+         * Filters the available OTP providers.
+         *
+         * @param array<string, Intelebox_OTP_Provider> $providers Provider objects keyed by id.
+         */
+        $filtered = apply_filters( 'intelebox_otp_providers', $providers );
+
+        if ( ! is_array( $filtered ) ) {
+            return $providers;
+        }
+
+        $clean = array();
+        foreach ( $filtered as $id => $provider ) {
+            if ( is_string( $id ) && '' !== $id && $provider instanceof Intelebox_OTP_Provider ) {
+                $clean[ $id ] = $provider;
+            }
+        }
+
+        return ! empty( $clean ) ? $clean : $providers;
+    }
+
+    /**
+     * The provider selected in the settings.
+     *
+     * @return Intelebox_OTP_Provider|null
+     */
+    public static function provider(): ?Intelebox_OTP_Provider
+    {
+        $providers = self::providers();
+        $settings  = self::get();
+        $id        = $settings['provider'];
+
+        if ( isset( $providers[ $id ] ) ) {
+            return $providers[ $id ];
+        }
+
+        $first = reset( $providers );
+
+        return ( $first instanceof Intelebox_OTP_Provider ) ? $first : null;
+    }
+
+    /**
+     * Whether verification is on and a key is saved.
+     *
+     * @return bool
+     */
+    public static function is_active(): bool
+    {
+        $settings = self::get();
+
+        return ! empty( $settings['enabled'] ) && '' !== self::api_key();
+    }
+
+    /**
+     * Whether the saved key is an otp.com sandbox key.
+     *
+     * @return bool
+     */
+    public static function is_sandbox(): bool
+    {
+        return 0 === strpos( self::api_key(), 'otp_test_' );
+    }
+
+    /**
+     * The saved API key, or ''.
+     *
+     * @return string
+     */
+    public static function api_key(): string
+    {
+        $key = get_option( self::API_KEY_OPTION, '' );
+
+        return is_string( $key ) ? trim( $key ) : '';
+    }
+
+    /**
+     * The API key as shown in the admin placeholder: prefix, dots, last 4.
+     *
+     * @return string '' when no key is saved.
+     */
+    public static function masked_key(): string
+    {
+        $key = self::api_key();
+
+        if ( '' === $key ) {
+            return '';
+        }
+
+        $prefix = '';
+        if ( 0 === strpos( $key, 'otp_test_' ) ) {
+            $prefix = 'otp_test_';
+        } elseif ( 0 === strpos( $key, 'otp_live_' ) ) {
+            $prefix = 'otp_live_';
+        }
+
+        return $prefix . '••••' . substr( $key, -4 );
+    }
+
+    /**
+     * Remember a serious provider error for the OTP page.
+     *
+     * @param Intelebox_OTP_Result $result Provider result.
+     */
+    public static function record_error( Intelebox_OTP_Result $result ): void
+    {
+        if ( ! in_array( $result->error, self::LOGGED_ERRORS, true ) ) {
+            return;
+        }
+
+        $message = self::error_label( $result->error );
+        if ( '' !== $result->raw_type ) {
+            $message .= ' (' . $result->raw_type . ')';
+        }
+
+        update_option(
+            self::LAST_ERROR_OPTION,
+            array(
+                'time'    => time(),
+                'type'    => $result->error,
+                'message' => $message,
+            ),
+            false
+        );
+    }
+
+    /**
+     * The last recorded provider error.
+     *
+     * @return array{time: int, type: string, message: string}
+     */
+    public static function last_error(): array
+    {
+        $stored = get_option( self::LAST_ERROR_OPTION, array() );
+
+        if ( ! is_array( $stored ) ) {
+            $stored = array();
+        }
+
+        return array(
+            'time'    => isset( $stored['time'] ) ? (int) $stored['time'] : 0,
+            'type'    => isset( $stored['type'] ) ? (string) $stored['type'] : '',
+            'message' => isset( $stored['message'] ) ? (string) $stored['message'] : '',
+        );
+    }
+
+    /**
+     * Translated label for an error code.
+     *
+     * @param string $code One of `ERROR_CODES`.
+     * @return string '' for '' or an unknown code.
+     */
+    public static function error_label( string $code ): string
+    {
+        switch ( $code ) {
+            case 'bad_key':
+                return __( 'The otp.com API key is not valid. Check it on this page.', 'international-telephone-box' );
+            case 'no_balance':
+                return __( 'Your otp.com account has no balance.', 'international-telephone-box' );
+            case 'blocked':
+                return __( 'otp.com blocked this message (country, IP address or sending policy).', 'international-telephone-box' );
+            case 'no_channel':
+                return __( 'otp.com has no enabled channel for this number.', 'international-telephone-box' );
+            case 'invalid_number':
+                return __( 'otp.com rejected the phone number.', 'international-telephone-box' );
+            case 'rate_limited':
+                return __( 'Too many codes were requested. Wait a moment and try again.', 'international-telephone-box' );
+            case 'wrong_code':
+                return __( 'The code is not correct.', 'international-telephone-box' );
+            case 'expired':
+                return __( 'The code has expired. Ask for a new one.', 'international-telephone-box' );
+            case 'too_many_attempts':
+                return __( 'Too many wrong codes. Ask for a new code.', 'international-telephone-box' );
+            case 'unavailable':
+                return __( 'otp.com could not be reached. Try again later.', 'international-telephone-box' );
+            default:
+                return '';
+        }
+    }
+
+    /**
+     * Sanitize a boolean toggle that may not have been submitted.
+     *
+     * Priority: submitted value, then currently stored value, then the
+     * default. Keeps stored values intact when the control is not rendered.
+     *
+     * @param array  $input    Sanitizer input.
+     * @param string $key      Settings key.
+     * @param array  $current  Currently stored option value.
+     * @param array  $defaults Defaults for every key.
+     * @return bool
+     */
+    private static function sanitize_toggle( array $input, string $key, array $current, array $defaults ): bool
+    {
+        if ( array_key_exists( $key, $input ) ) {
+            return self::sanitize_bool( $input[ $key ] );
+        }
+        if ( array_key_exists( $key, $current ) ) {
+            return self::sanitize_bool( $current[ $key ] );
+        }
+        return ! empty( $defaults[ $key ] );
+    }
+
+    /**
+     * Sanitize a boolean coming from a checkbox or stored value.
+     *
+     * @param mixed $value Raw value.
+     * @return bool
+     */
+    private static function sanitize_bool( $value ): bool
+    {
+        if ( is_bool( $value ) ) {
+            return $value;
+        }
+
+        return filter_var( $value, FILTER_VALIDATE_BOOLEAN );
+    }
+}

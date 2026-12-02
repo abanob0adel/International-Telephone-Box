@@ -34,6 +34,10 @@ require_once INTELEBOX_PLUGIN_DIR . 'includes/class-intelebox-main.php';
 require_once INTELEBOX_PLUGIN_DIR . 'includes/class-intelebox-settings.php';
 require_once INTELEBOX_PLUGIN_DIR . 'includes/class-intelebox-appearance.php';
 require_once INTELEBOX_PLUGIN_DIR . 'includes/class-intelebox-validator.php';
+require_once INTELEBOX_PLUGIN_DIR . 'includes/otp/interface-intelebox-otp-provider.php';
+require_once INTELEBOX_PLUGIN_DIR . 'includes/otp/class-intelebox-otp-result.php';
+require_once INTELEBOX_PLUGIN_DIR . 'includes/otp/class-intelebox-otp-com.php';
+require_once INTELEBOX_PLUGIN_DIR . 'includes/otp/class-intelebox-otp.php';
 
 function intelebox_run_plugin()
 {
