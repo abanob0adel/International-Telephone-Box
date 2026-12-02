@@ -41,3 +41,13 @@ function intelebox_run_plugin()
     $plugin->run();
 }
 intelebox_run_plugin();
+
+/**
+ * Record the install time for the review notice.
+ */
+function intelebox_activate()
+{
+    require_once INTELEBOX_PLUGIN_DIR . 'includes/class-intelebox-review-notice.php';
+    \International_Telephone_Box\Intelebox_Review_Notice::record_install_time();
+}
+register_activation_hook(__FILE__, 'intelebox_activate');

@@ -54,3 +54,4 @@ if ( ! function_exists( '__' ) ) {
 require_once dirname( __DIR__ ) . '/includes/class-intelebox-settings.php';
 require_once dirname( __DIR__ ) . '/includes/class-intelebox-appearance.php';
 require_once dirname( __DIR__ ) . '/includes/class-intelebox-validator.php';
+require_once dirname( __DIR__ ) . '/includes/class-intelebox-review-notice.php';

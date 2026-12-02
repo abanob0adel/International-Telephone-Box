@@ -579,4 +579,12 @@
       }
     });
   });
+
+  // "Leave a review" opens WordPress.org in a new tab and records the choice
+  // there; hide the request on this page too.
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest ? e.target.closest("[data-intelebox-review-link]") : null;
+    var notice = link && link.closest("[data-intelebox-review]");
+    if (notice) notice.hidden = true;
+  });
 })();
