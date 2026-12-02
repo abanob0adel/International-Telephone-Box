@@ -3,7 +3,7 @@
 /**
  * Plugin Name: International Telephone Box
  * Plugin URI: https://wordpress.org/plugins/international-telephone-box/
- * Description: A WordPress plugin for handling international telephone numbers with geo location.
+ * Description: Country flags, dial codes and real validation for every phone field, including WooCommerce checkout, Contact Form 7, Gravity Forms and Elementor forms.
  * Version: 1.5.0
  * Requires at least: 5.0
  * Requires PHP: 7.4

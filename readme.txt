@@ -1,6 +1,6 @@
-=== International Telephone Box ===
+=== International Telephone Box – Phone Field with Country Code & Validation ===
 Contributors: abanob0adel
-Tags: telephone, international, phone, validation, woocommerce
+Tags: phone, country code, phone validation, woocommerce, contact form 7
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -8,13 +8,31 @@ Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-International phone field with country flags, dial codes and real validation, for WooCommerce checkout and any form.
+International phone field with country flags, dial codes and real validation for WooCommerce checkout, Contact Form 7, Gravity Forms and Elementor.
 
 == Description ==
 
-International Telephone Box is a WordPress plugin that provides a robust solution for handling international telephone numbers in your WordPress website. The plugin automatically enhances every `input[type="tel"]` on the site, including fields added dynamically by form builders and fields in Elementor popups. It includes:
+International Telephone Box adds country flags, dial codes and real phone number validation to every phone field on your WordPress site, including WooCommerce checkout, Contact Form 7, Gravity Forms and Elementor forms.
 
-* Separate dial code
+Activate it and every `input[type="tel"]` on the site gets a searchable country code dropdown with 243 countries, including fields added dynamically by form builders and fields in Elementor popups. Visitors pick their country and type their number the way they know it; you get one clean international number (E.164, for example `+201012345678`), ready for delivery companies, SMS and WhatsApp.
+
+= Works with =
+
+* **WooCommerce phone validation:** classic checkout, the Checkout block and My Account, checked on the server and saved in E.164.
+* **Contact Form 7:** phone field with country code.
+* **Gravity Forms:** phone field with country flags, including the Orbital theme.
+* **Elementor forms:** phone field with country code, including popups.
+* **WPForms, Formidable and Fluent Forms:** phone fields.
+* **Any form:** any `input[type="tel"]`, plus the `[intelebox_input]` shortcode.
+
+= Arabic and right-to-left sites =
+
+On Arabic and other right-to-left sites, country names follow the site language. The country box stays on the left by default, where the number starts, because phone numbers always read left to right. You can move it to the right in **Phone Box → Appearance**; it applies to every site.
+
+= Features =
+
+* Country flags and a separate dial code
+* Country search in the dropdown
 * Validation on blur and on submit
 * E.164 formatting on blur
 * A hidden `full_phone` field
@@ -55,10 +73,6 @@ Server-side validation needs PHP 8.1 or newer. On older PHP the plugin keeps wor
 
 To make the phone field required, edit the Checkout page, select the Checkout block and set **Phone** to **Required** (classic checkout: Appearance → Customize → WooCommerce → Checkout).
 
-= Right-to-left sites =
-
-On Arabic and other right-to-left sites, country names follow the site language. The country box stays on the left by default, where the number starts, because phone numbers always read left to right. You can move it to the right in **Phone Box → Appearance**; it applies to every site.
-
 = Shortcode =
 
 Use `[intelebox_input]` to add a standalone phone field to any page or post. Example:
@@ -75,23 +89,31 @@ Attributes:
 
 == Installation ==
 
-1. Upload the `international-telephone-box` folder to the `/wp-content/plugins/` directory.
-2. Activate the plugin through the 'Plugins' menu in WordPress.
-3. Add `[intelebox_input]` to any page, or use any form plugin's phone (tel) field.
+1. In your dashboard, go to **Plugins → Add New Plugin**, search for "International Telephone Box", then install and activate it. (Or upload the `international-telephone-box` folder to `/wp-content/plugins/` and activate it on the **Plugins** screen.)
+2. Every phone (tel) field on the site now has a country code dropdown and validation. Add `[intelebox_input]` to any page for a standalone phone field.
+3. Optional: choose the countries in **Phone Box → Countries** and the look in **Phone Box → Appearance**.
 
 == Frequently Asked Questions ==
 
-= Can I show only the flag, or put the country box on the right? =
+= How do I add a country code dropdown to a WordPress phone field? =
 
-Yes. On **Phone Box → Appearance**, choose what the country box shows (flag and dial code, flag only, or dial code only) and set **Position** to **Right**. Position applies to every site, left-to-right or right-to-left.
+Install and activate the plugin. Every phone (`type="tel"`) field on the site gets a country flag, a dial code and a searchable list of countries, with no setup. For a standalone field, add the `[intelebox_input]` shortcode to any page or post.
 
-= Can I customize the appearance? =
+= How do I validate phone numbers in WooCommerce checkout? =
 
-Yes. **Phone Box → Appearance** controls what the country box shows, its position, the space before the number, the arrow and the country list, with a live preview. You can also add custom CSS.
+Activate the plugin with WooCommerce. The phone number on the classic checkout, the Checkout block and My Account → Addresses is checked in the browser and again on the server with libphonenumber, so an invalid number, or one from a country you don't offer, stops the order with a clear message. Valid numbers are saved in E.164. Server-side validation needs PHP 8.1 or newer.
 
-= Can I limit which countries are available? =
+= How do I make the phone field required in WooCommerce? =
 
-Yes. On **Phone Box → Countries**, choose "Only selected" to offer just a chosen set of countries, or "All except selected" to remove specific countries. You can also set a default and fallback country and up to five preferred countries shown at the top.
+Edit the Checkout page, select the Checkout block and set **Phone** to **Required**. On the classic checkout, use Appearance → Customize → WooCommerce → Checkout.
+
+= How do I add a country code to a Contact Form 7 phone field? =
+
+Use Contact Form 7's `[tel]` field (for example `[tel your-phone]`). The plugin adds the country flag, dial code and validation to it automatically. On blur the value becomes the full international number, so the email you receive includes the country code.
+
+= Does it work with Elementor forms and popups? =
+
+Yes. The Tel field of an Elementor form gets the country code dropdown, including forms inside Elementor popups, which are enhanced when the popup opens.
 
 = Does it work with the WooCommerce Checkout block? =
 
@@ -100,6 +122,26 @@ Yes. The number is synced to the Checkout block, an invalid number shows the blo
 = Does it work with Gravity Forms, WPForms and Contact Form 7? =
 
 Yes, any form phone (tel) field is enhanced. If another plugin already adds its own international phone library to a field, this plugin leaves that field alone.
+
+= Does it support Arabic sites? =
+
+Yes. On Arabic and other right-to-left sites, country names are shown in the site language, and the number is still typed left to right. The country box is on the left by default; you can move it to the right in **Phone Box → Appearance**.
+
+= Does it send visitor data anywhere? =
+
+Only if IP-based country detection is on. Then the visitor's browser asks ipapi.co for the visitor's country, to preselect it in the phone field. Turn it off in **Phone Box → Countries**; when it is off, no request to ipapi.co is made and the fallback country is used. See External Services below.
+
+= Can I limit which countries are available? =
+
+Yes. On **Phone Box → Countries**, choose "Only selected" to offer just a chosen set of countries, or "All except selected" to remove specific countries. You can also set a default and fallback country and up to five preferred countries shown at the top.
+
+= Can I show only the flag, or put the country box on the right? =
+
+Yes. On **Phone Box → Appearance**, choose what the country box shows (flag and dial code, flag only, or dial code only) and set **Position** to **Right**. Position applies to every site, left-to-right or right-to-left.
+
+= Can I customize the appearance? =
+
+Yes. **Phone Box → Appearance** controls what the country box shows, its position, the space before the number, the arrow and the country list, with a live preview. You can also add custom CSS.
 
 = How do I get the full international number? =
 
@@ -142,7 +184,13 @@ This plugin connects to the following external service:
 
 == Screenshots ==
 
-1. Settings page: choose which countries the phone field offers.
+1. The phone field on a page: country flag, dial code and a formatted number.
+2. The country list open, with search.
+3. WooCommerce classic checkout: an invalid phone number stops the order with a clear error message.
+4. The WooCommerce Checkout block with the international phone field.
+5. Phone Box → Countries: offered countries, default and fallback country, preferred countries and a live preview.
+6. Phone Box → Appearance: what the country box shows, its position, spacing, arrow and country list, with a live preview.
+7. An Arabic (right-to-left) site: country names in Arabic, the number typed left to right.
 
 == Changelog ==
 
