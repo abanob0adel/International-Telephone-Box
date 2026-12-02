@@ -292,7 +292,7 @@ class Intelebox_Admin
 
         // Each submenu page shows its own section.
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page switch, no data is written.
-        $page = isset( $_GET['page'] ) ? $_GET['page'] : self::MENU_SLUG;
+        $page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : self::MENU_SLUG;
         if ( self::APPEARANCE_SLUG === $page ) {
             $tab = 'appearance';
         } elseif ( self::OTP_SLUG === $page ) {

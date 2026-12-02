@@ -168,6 +168,11 @@ class Intelebox_OTP_Com implements Intelebox_OTP_Provider
             return Intelebox_OTP_Result::failure( 'unavailable' );
         }
 
+        // A code otp.com can't parse (e.g. too long) is just a wrong code.
+        if ( 422 === (int) $response['code'] ) {
+            return Intelebox_OTP_Result::failure( 'wrong_code' );
+        }
+
         if ( 200 !== (int) $response['code'] ) {
             return $this->error_result( $response );
         }
