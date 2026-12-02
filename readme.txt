@@ -4,7 +4,7 @@ Tags: phone, country code, phone validation, woocommerce, contact form 7
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -194,6 +194,10 @@ This plugin connects to the following external service:
 
 == Changelog ==
 
+= 1.5.1 =
+* New: a one-time, dismissible request for a WordPress.org review on the Phone Box pages, after 14 days.
+* Changed: clearer plugin description.
+
 = 1.5.0 =
 * New: the plugin has its own **Phone Box** menu in the dashboard, with Countries and Appearance pages, ready for more sections. Links to the old Settings page redirect there.
 * New: **Appearance** page. Choose what the country box shows (flag and dial code, flag only, or dial code only), put the country box on the left or right on every site, add 0-40px spacing before the number, show or hide the dropdown arrow, match the list width to the field, toggle list search, and choose a full-screen list on small screens. Includes a live preview. Countries and Appearance are saved separately.
@@ -260,6 +264,9 @@ This plugin connects to the following external service:
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.5.1 =
+Clearer plugin description and a one-time, dismissible review request on the Phone Box pages.
 
 = 1.5.0 =
 The settings moved to their own **Phone Box** menu, with a new Appearance page. The "country box on right-to-left sites" setting moved there and is renamed **Position**; it now applies to every site (not only right-to-left pages). Existing sites keep their current choice automatically. Countries and Appearance are saved separately. Includes the 1.4.2 padding fix.
