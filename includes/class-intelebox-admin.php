@@ -30,6 +30,11 @@ class Intelebox_Admin
     const APPEARANCE_SLUG = 'intelebox-appearance';
 
     /**
+     * Slug of the OTP submenu page.
+     */
+    const OTP_SLUG = 'intelebox-otp';
+
+    /**
      * Hook suffixes of the plugin's admin pages.
      *
      * @var string[]
@@ -87,6 +92,15 @@ class Intelebox_Admin
             self::APPEARANCE_SLUG,
             array( $this, 'render_settings_page' )
         );
+
+        $this->hook_suffixes[] = add_submenu_page(
+            self::MENU_SLUG,
+            __( 'OTP', 'international-telephone-box' ),
+            __( 'OTP', 'international-telephone-box' ),
+            'manage_options',
+            self::OTP_SLUG,
+            array( $this, 'render_settings_page' )
+        );
     }
 
     /**
@@ -142,6 +156,7 @@ class Intelebox_Admin
         );
 
         Intelebox_Appearance::register_settings();
+        Intelebox_OTP::register_settings();
     }
 
     /**
@@ -277,16 +292,35 @@ class Intelebox_Admin
 
         // Each submenu page shows its own section.
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page switch, no data is written.
-        $tab = isset( $_GET['page'] ) && self::APPEARANCE_SLUG === $_GET['page'] ? 'appearance' : 'countries';
+        $page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : self::MENU_SLUG;
+        if ( self::APPEARANCE_SLUG === $page ) {
+            $tab = 'appearance';
+        } elseif ( self::OTP_SLUG === $page ) {
+            $tab = 'otp';
+        } else {
+            $tab = 'countries';
+        }
+
+        $titles = array(
+            'countries'  => __( 'countries', 'international-telephone-box' ),
+            'appearance' => __( 'appearance', 'international-telephone-box' ),
+            'otp'        => __( 'verification', 'international-telephone-box' ),
+        );
+        $intros = array(
+            'countries'  => __( 'Choose which countries the phone field offers and how it looks.', 'international-telephone-box' ),
+            'appearance' => __( 'Choose which countries the phone field offers and how it looks.', 'international-telephone-box' ),
+            'otp'        => __( 'Verify phone numbers with a one-time code from otp.com.', 'international-telephone-box' ),
+        );
 
         $countries_url  = admin_url( 'admin.php?page=' . self::MENU_SLUG );
         $appearance_url = admin_url( 'admin.php?page=' . self::APPEARANCE_SLUG );
+        $otp_url        = admin_url( 'admin.php?page=' . self::OTP_SLUG );
         ?>
 <div class="wrap intelebox-admin">
     <header class="intelebox-header">
         <p class="intelebox-eyebrow"><?php esc_html_e( 'International Telephone Box · Settings', 'international-telephone-box' ); ?></p>
-        <h1 class="intelebox-title"><?php esc_html_e( 'Phone field', 'international-telephone-box' ); ?> <em><?php echo 'appearance' === $tab ? esc_html__( 'appearance', 'international-telephone-box' ) : esc_html__( 'countries', 'international-telephone-box' ); ?></em></h1>
-        <p class="intelebox-intro"><?php esc_html_e( 'Choose which countries the phone field offers and how it looks.', 'international-telephone-box' ); ?></p>
+        <h1 class="intelebox-title"><?php esc_html_e( 'Phone field', 'international-telephone-box' ); ?> <em><?php echo esc_html( $titles[ $tab ] ); ?></em></h1>
+        <p class="intelebox-intro"><?php echo esc_html( $intros[ $tab ] ); ?></p>
     </header>
 
     <?php
@@ -302,11 +336,14 @@ class Intelebox_Admin
     <nav class="intelebox-tabs" aria-label="<?php esc_attr_e( 'Settings sections', 'international-telephone-box' ); ?>">
         <a class="intelebox-tabs__link" href="<?php echo esc_url( $countries_url ); ?>"<?php echo 'countries' === $tab ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Countries', 'international-telephone-box' ); ?></a>
         <a class="intelebox-tabs__link" href="<?php echo esc_url( $appearance_url ); ?>"<?php echo 'appearance' === $tab ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Appearance', 'international-telephone-box' ); ?></a>
+        <a class="intelebox-tabs__link" href="<?php echo esc_url( $otp_url ); ?>"<?php echo 'otp' === $tab ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'OTP', 'international-telephone-box' ); ?></a>
     </nav>
 
     <?php
     if ( 'appearance' === $tab ) {
         $this->render_appearance_tab();
+    } elseif ( 'otp' === $tab ) {
+        $this->render_otp_tab();
     } else {
         $this->render_countries_tab();
     }
@@ -633,6 +670,176 @@ class Intelebox_Admin
         <footer class="intelebox-footer">
             <button type="submit" class="intelebox-button intelebox-button--primary"><?php esc_html_e( 'Save changes', 'international-telephone-box' ); ?></button>
             <button type="button" class="intelebox-button intelebox-button--secondary" data-reset><?php esc_html_e( 'Reset to defaults', 'international-telephone-box' ); ?></button>
+        </footer>
+    </form>
+        <?php
+    }
+
+    /**
+     * OTP tab: verification provider, API key, where it applies and the last error.
+     */
+    public function render_otp_tab()
+    {
+        $settings    = Intelebox_OTP::get();
+        $providers   = Intelebox_OTP::providers();
+        $provider    = Intelebox_OTP::provider();
+        $has_key     = '' !== Intelebox_OTP::api_key();
+        $masked_key  = Intelebox_OTP::masked_key();
+        $sandbox     = Intelebox_OTP::is_sandbox();
+        $last_error  = Intelebox_OTP::last_error();
+
+        // Hide integrations that are not installed, but keep their saved values:
+        // the sanitizer falls back to the stored value when a key is absent.
+        $woocommerce_active = class_exists( 'WooCommerce' );
+        $cf7_active         = defined( 'WPCF7_VERSION' );
+        ?>
+    <form class="intelebox-form" method="post" action="options.php" novalidate>
+        <?php settings_fields( Intelebox_OTP::OPTION_GROUP ); ?>
+
+        <!-- ========================== Verification =========================== -->
+        <section class="intelebox-section" aria-labelledby="intelebox-heading-otp-verification">
+            <div class="intelebox-section__aside">
+                <h2 id="intelebox-heading-otp-verification" class="intelebox-heading"><?php esc_html_e( 'Verification', 'international-telephone-box' ); ?></h2>
+                <p class="intelebox-help"><?php esc_html_e( 'Visitors get a code by SMS or WhatsApp and must enter it before the form is sent.', 'international-telephone-box' ); ?></p>
+            </div>
+            <div class="intelebox-section__main">
+                <input type="hidden" name="intelebox_otp[enabled]" value="0">
+                <label class="intelebox-toggle" for="intelebox-otp-enabled">
+                    <input type="checkbox" role="switch" class="intelebox-toggle__input" id="intelebox-otp-enabled" name="intelebox_otp[enabled]" value="1" <?php checked( $settings['enabled'], true ); ?>>
+                    <span class="intelebox-toggle__track" aria-hidden="true"></span>
+                    <span class="intelebox-toggle__label"><?php esc_html_e( 'Verify phone numbers with a one-time code', 'international-telephone-box' ); ?></span>
+                </label>
+            </div>
+        </section>
+
+        <!-- ============================ Provider ============================= -->
+        <section class="intelebox-section" aria-labelledby="intelebox-heading-otp-provider">
+            <div class="intelebox-section__aside">
+                <h2 id="intelebox-heading-otp-provider" class="intelebox-heading"><?php esc_html_e( 'Provider', 'international-telephone-box' ); ?></h2>
+                <p class="intelebox-help"><?php esc_html_e( 'Which service sends the codes, and the key it uses.', 'international-telephone-box' ); ?></p>
+            </div>
+            <div class="intelebox-section__main">
+                <div class="intelebox-field">
+                    <label class="intelebox-label" for="intelebox-otp-provider"><?php esc_html_e( 'Service', 'international-telephone-box' ); ?></label>
+                    <select class="intelebox-select" id="intelebox-otp-provider" name="intelebox_otp[provider]">
+                        <?php foreach ( $providers as $id => $item ) : ?>
+                            <option value="<?php echo esc_attr( $id ); ?>" <?php selected( $settings['provider'], $id ); ?>><?php echo esc_html( $item->label() ); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <?php if ( $provider ) : ?>
+                        <p class="intelebox-help">
+                            <a href="<?php echo esc_url( $provider->signup_url() ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get an API key', 'international-telephone-box' ); ?></a>
+                        </p>
+                    <?php endif; ?>
+                </div>
+
+                <div class="intelebox-field">
+                    <label class="intelebox-label" for="intelebox-otp-api-key"><?php esc_html_e( 'API key', 'international-telephone-box' ); ?></label>
+                    <input type="password" class="intelebox-input" id="intelebox-otp-api-key" name="intelebox_otp_api_key" autocomplete="off" spellcheck="false" placeholder="<?php echo esc_attr( $has_key ? $masked_key : __( 'Paste your API key', 'international-telephone-box' ) ); ?>">
+                    <p class="intelebox-help"><?php esc_html_e( 'Stored separately and never shown on this page. Leave the field empty to keep the saved key.', 'international-telephone-box' ); ?></p>
+
+                    <?php if ( $has_key ) : ?>
+                        <label class="intelebox-toggle" for="intelebox-otp-remove-key">
+                            <input type="checkbox" class="intelebox-toggle__input" id="intelebox-otp-remove-key" name="intelebox_otp_remove_key" value="1">
+                            <span class="intelebox-toggle__track" aria-hidden="true"></span>
+                            <span class="intelebox-toggle__label"><?php esc_html_e( 'Remove key', 'international-telephone-box' ); ?></span>
+                        </label>
+                    <?php endif; ?>
+
+                    <?php if ( $sandbox ) : ?>
+                        <p class="intelebox-status"><?php esc_html_e( 'Sandbox key: no messages are sent. Use the code 123456.', 'international-telephone-box' ); ?></p>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================== Where ============================== -->
+        <section class="intelebox-section" aria-labelledby="intelebox-heading-otp-where">
+            <div class="intelebox-section__aside">
+                <h2 id="intelebox-heading-otp-where" class="intelebox-heading"><?php esc_html_e( 'Where', 'international-telephone-box' ); ?></h2>
+                <p class="intelebox-help"><?php esc_html_e( 'Which forms ask for a code.', 'international-telephone-box' ); ?></p>
+            </div>
+            <div class="intelebox-section__main">
+                <?php if ( $woocommerce_active ) : ?>
+                    <div class="intelebox-field">
+                        <input type="hidden" name="intelebox_otp[woocommerce]" value="0">
+                        <label class="intelebox-toggle" for="intelebox-otp-woocommerce">
+                            <input type="checkbox" role="switch" class="intelebox-toggle__input" id="intelebox-otp-woocommerce" name="intelebox_otp[woocommerce]" value="1" <?php checked( $settings['woocommerce'], true ); ?>>
+                            <span class="intelebox-toggle__track" aria-hidden="true"></span>
+                            <span class="intelebox-toggle__label"><?php esc_html_e( 'WooCommerce checkout (billing phone)', 'international-telephone-box' ); ?></span>
+                        </label>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ( $cf7_active ) : ?>
+                    <div class="intelebox-field">
+                        <input type="hidden" name="intelebox_otp[cf7]" value="0">
+                        <label class="intelebox-toggle" for="intelebox-otp-cf7">
+                            <input type="checkbox" role="switch" class="intelebox-toggle__input" id="intelebox-otp-cf7" name="intelebox_otp[cf7]" value="1" <?php checked( $settings['cf7'], true ); ?>>
+                            <span class="intelebox-toggle__track" aria-hidden="true"></span>
+                            <span class="intelebox-toggle__label"><?php esc_html_e( 'Contact Form 7', 'international-telephone-box' ); ?></span>
+                        </label>
+                    </div>
+                <?php endif; ?>
+
+                <div class="intelebox-field">
+                    <input type="hidden" name="intelebox_otp[other_forms]" value="0">
+                    <label class="intelebox-toggle" for="intelebox-otp-other-forms">
+                        <input type="checkbox" role="switch" class="intelebox-toggle__input" id="intelebox-otp-other-forms" name="intelebox_otp[other_forms]" value="1" <?php checked( $settings['other_forms'], true ); ?>>
+                        <span class="intelebox-toggle__track" aria-hidden="true"></span>
+                        <span class="intelebox-toggle__label"><?php esc_html_e( 'Other forms', 'international-telephone-box' ); ?></span>
+                    </label>
+                    <p class="intelebox-help"><?php esc_html_e( 'Checked in the browser only. A bot can skip it; use it only with forms that have no server check.', 'international-telephone-box' ); ?></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================= If the service is down ==================== -->
+        <section class="intelebox-section" aria-labelledby="intelebox-heading-otp-unavailable">
+            <div class="intelebox-section__aside">
+                <h2 id="intelebox-heading-otp-unavailable" class="intelebox-heading"><?php esc_html_e( 'If the service is unavailable', 'international-telephone-box' ); ?></h2>
+                <p class="intelebox-help"><?php esc_html_e( 'For example when your otp.com balance runs out. Letting it through keeps orders coming in.', 'international-telephone-box' ); ?></p>
+            </div>
+            <div class="intelebox-section__main">
+                <fieldset class="intelebox-fieldset">
+                    <legend class="intelebox-label"><?php esc_html_e( 'When otp.com cannot check a number', 'international-telephone-box' ); ?></legend>
+                    <div class="intelebox-segmented" role="radiogroup" aria-label="<?php esc_attr_e( 'When otp.com cannot check a number', 'international-telephone-box' ); ?>">
+                        <input type="radio" class="intelebox-segmented__input" name="intelebox_otp[if_unavailable]" id="intelebox-otp-allow" value="allow" <?php checked( $settings['if_unavailable'], 'allow' ); ?>>
+                        <label class="intelebox-segmented__label" for="intelebox-otp-allow"><?php esc_html_e( 'Let the form through', 'international-telephone-box' ); ?></label>
+
+                        <input type="radio" class="intelebox-segmented__input" name="intelebox_otp[if_unavailable]" id="intelebox-otp-block" value="block" <?php checked( $settings['if_unavailable'], 'block' ); ?>>
+                        <label class="intelebox-segmented__label" for="intelebox-otp-block"><?php esc_html_e( 'Block the form', 'international-telephone-box' ); ?></label>
+                    </div>
+                </fieldset>
+            </div>
+        </section>
+
+        <!-- ============================== Status ============================= -->
+        <section class="intelebox-section" aria-labelledby="intelebox-heading-otp-status">
+            <div class="intelebox-section__aside">
+                <h2 id="intelebox-heading-otp-status" class="intelebox-heading"><?php esc_html_e( 'Status', 'international-telephone-box' ); ?></h2>
+                <p class="intelebox-help"><?php esc_html_e( 'The last time otp.com could not be used.', 'international-telephone-box' ); ?></p>
+            </div>
+            <div class="intelebox-section__main">
+                <?php if ( $last_error['time'] > 0 && '' !== $last_error['message'] ) : ?>
+                    <p class="intelebox-status intelebox-status--error">
+                        <?php echo esc_html( $last_error['message'] ); ?>
+                        <span class="intelebox-status__time"><?php
+                            printf(
+                                /* translators: %s: human-readable time difference, e.g. "5 mins". */
+                                esc_html__( '%s ago', 'international-telephone-box' ),
+                                esc_html( human_time_diff( $last_error['time'], time() ) )
+                            );
+                        ?></span>
+                    </p>
+                <?php else : ?>
+                    <p class="intelebox-status intelebox-status--ok"><?php esc_html_e( 'No errors.', 'international-telephone-box' ); ?></p>
+                <?php endif; ?>
+            </div>
+        </section>
+
+        <footer class="intelebox-footer">
+            <button type="submit" class="intelebox-button intelebox-button--primary"><?php esc_html_e( 'Save changes', 'international-telephone-box' ); ?></button>
         </footer>
     </form>
         <?php

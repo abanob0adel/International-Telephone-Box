@@ -712,6 +712,33 @@ body.intelebox-admin-page .notice-dismiss {
     color: var(--ib-muted);
 }
 
+/* OTP status: a notice line, same 2px start rule as the review notice. */
+.intelebox-admin .intelebox-status {
+    margin: 16px 0 0;
+    padding-block: 4px;
+    padding-inline-start: 12px;
+    border-inline-start: 2px solid var(--ib-line);
+    color: var(--ib-text);
+    font-size: 13px;
+}
+
+.intelebox-admin .intelebox-status--error {
+    border-inline-start-color: var(--ib-danger);
+}
+
+.intelebox-admin .intelebox-status--ok {
+    border-inline-start-color: var(--ib-success);
+}
+
+.intelebox-admin .intelebox-status__time {
+    margin-inline-start: 8px;
+    font-family: var(--ib-font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--ib-muted);
+}
+
 /* Review request: a notice line (2px start rule) with the standard buttons. */
 .intelebox-admin .intelebox-review {
     margin: 0 0 32px;

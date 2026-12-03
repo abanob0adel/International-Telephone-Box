@@ -38,6 +38,37 @@ class Intelebox_Main
         add_action('wp_enqueue_scripts', array($this, 'enqueue_public_styles'));
         add_shortcode('intelebox_input', array($this, 'render_tel_box'));
         add_action('plugins_loaded', array($this, 'maybe_load_woocommerce'), 20);
+        add_action('plugins_loaded', array($this, 'maybe_load_cf7'), 20);
+        add_action('rest_api_init', array($this, 'maybe_register_otp_rest'));
+    }
+
+    /**
+     * Register the OTP REST routes only when OTP verification is active.
+     */
+    public function maybe_register_otp_rest()
+    {
+        if ( ! Intelebox_OTP::is_active() ) {
+            return;
+        }
+
+        require_once INTELEBOX_PLUGIN_DIR . 'includes/otp/class-intelebox-otp-rest.php';
+
+        $rest = new Intelebox_OTP_Rest();
+        $rest->register_routes();
+    }
+
+    /**
+     * Load the Contact Form 7 integration only when Contact Form 7 is active.
+     */
+    public function maybe_load_cf7()
+    {
+        if ( ! defined( 'WPCF7_VERSION' ) ) {
+            return;
+        }
+
+        require_once INTELEBOX_PLUGIN_DIR . 'includes/integrations/class-intelebox-cf7.php';
+
+        new \International_Telephone_Box\Integrations\Intelebox_CF7();
     }
 
     /**
@@ -110,6 +141,22 @@ class Intelebox_Main
             'window.inteleboxConfig = ' . wp_json_encode( self::public_config() ) . ';',
             'before'
         );
+
+        // Phone verification: only while it is on and a key is saved.
+        if ( Intelebox_OTP::is_active() ) {
+            wp_enqueue_script(
+                'intelebox-otp',
+                INTELEBOX_PLUGIN_URL . 'public/js/intelebox-otp.js',
+                array( 'international-telephone-box' ),
+                INTELEBOX_VERSION,
+                true
+            );
+            wp_add_inline_script(
+                'intelebox-otp',
+                'window.inteleboxConfig = window.inteleboxConfig || {}; window.inteleboxConfig.otp = ' . wp_json_encode( Intelebox_OTP::public_config() ) . ';',
+                'before'
+            );
+        }
     }
 
     /**

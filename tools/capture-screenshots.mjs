@@ -18,6 +18,10 @@
  *        --mount=.:/wordpress/wp-content/plugins/international-telephone-box \
  *        --blueprint=tools/screenshots/blueprint-ar.json
  *
+ *    For the phone verification shots (8-11), also boot
+ *    tools/screenshots/blueprint-otp.json (e.g. on port 9412) and set
+ *    INTELEBOX_SITE_OTP=http://127.0.0.1:9412. INTELEBOX_ONLY_OTP=1 skips 1-7.
+ *
  * 2. Install Playwright (Chromium) once, outside the plugin:
  *
  *      npm install --prefix /tmp/intelebox-playwright playwright
@@ -42,6 +46,9 @@ const require = createRequire(import.meta.url);
 
 const SITE = process.env.INTELEBOX_SITE || "http://127.0.0.1:9410";
 const SITE_AR = process.env.INTELEBOX_SITE_AR || "http://127.0.0.1:9411";
+// Phone verification shots (8-11), from tools/screenshots/blueprint-otp.json:
+// OTP on, with a fake provider that sends nothing and accepts 123456.
+const SITE_OTP = process.env.INTELEBOX_SITE_OTP || "";
 const OUT = path.resolve(process.cwd(), ".wordpress-org");
 const MAX_BYTES = 1024 * 1024;
 
@@ -375,6 +382,67 @@ async function shrinkLargeFiles() {
   }
 }
 
+/** Shots 8-9: Contact Form 7 with a number, then the code input in its place. */
+async function shotOtpForm(browser) {
+  const { context, page } = await openSite(browser, SITE_OTP);
+  await page.goto(`${SITE_OTP}/contact/`, { waitUntil: "networkidle" });
+  await waitForPhone(page);
+  await page.fill('input[name="your-name"]', "Omar Hassan");
+  await page.fill('input[name="your-email"]', "omar@example.com");
+  await pickCountry(page, "eg");
+  await typeNumber(page, "1012345678");
+  await page.waitForSelector(".intelebox-otp__send:not([disabled])");
+  await shoot(page, "screenshot-8.png", ["main h1", "form.wpcf7-form"], 28);
+
+  await page.click(".intelebox-otp__send");
+  await page.waitForSelector(".intelebox-otp__code:not([hidden])");
+  await page.locator(".intelebox-otp__input").pressSequentially("1234", { delay: 40 });
+  await page.waitForTimeout(300);
+  await shoot(page, "screenshot-9.png", ["main h1", "form.wpcf7-form"], 28);
+  await context.close();
+}
+
+/** Shot 10: the Checkout block with a verified billing phone. */
+async function shotOtpCheckout(browser) {
+  const { context, page } = await openSite(browser, SITE_OTP);
+  await page.goto(`${SITE_OTP}/checkout/`, { waitUntil: "networkidle" });
+  await waitForPhone(page, "#billing-phone");
+  await page.selectOption("#billing-country", "EG").catch(() => {});
+  for (const [selector, value] of [
+    ["#email", "omar@example.com"],
+    ["#billing-first_name", "Omar"],
+    ["#billing-last_name", "Hassan"],
+    ["#billing-address_1", "12 Nile Street"],
+    ["#billing-city", "Cairo"],
+  ]) {
+    if (await page.locator(selector).count()) await page.fill(selector, value);
+  }
+  await pickCountry(page, "eg", "#billing-phone");
+  await typeNumber(page, "1098765432", "#billing-phone");
+  await page.click(".intelebox-otp__send");
+  await page.waitForSelector(".intelebox-otp__code:not([hidden])");
+  await page.fill(".intelebox-otp__input", "123456");
+  await page.click(".intelebox-otp__verify");
+  await page.waitForSelector(".intelebox-otp__done:not([hidden])");
+  await page.waitForTimeout(400);
+  await shoot(page, "screenshot-10.png", ["#billing-fields", ".intelebox-otp"], 24);
+  await context.close();
+}
+
+/** Shot 11: Phone Box -> OTP, from the title to the Where section. */
+async function shotOtpSettings(browser) {
+  const { context, page } = await openSite(browser, SITE_OTP);
+  await page.goto(`${SITE_OTP}/wp-admin/admin.php?page=intelebox-otp`, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  await shoot(
+    page,
+    "screenshot-11.png",
+    [".intelebox-admin .intelebox-header", '[aria-labelledby="intelebox-heading-otp-where"]'],
+    24
+  );
+  await context.close();
+}
+
 async function main() {
   const { chromium } = loadPlaywright();
   await mkdir(OUT, { recursive: true });
@@ -385,13 +453,21 @@ async function main() {
     // Screenshot 4 runs before screenshot 3 on purpose: submitting the classic
     // checkout saves the example address to the logged-in admin, after which
     // the Checkout block shows a collapsed summary instead of the fields.
-    await shot1(browser);
-    await shot2(browser);
-    await shot4(browser);
-    await shot3(browser);
-    await shot5(browser);
-    await shot6(browser);
-    await shot7(browser);
+    // INTELEBOX_ONLY_OTP=1 recaptures only the phone verification shots.
+    if (!process.env.INTELEBOX_ONLY_OTP) {
+      await shot1(browser);
+      await shot2(browser);
+      await shot4(browser);
+      await shot3(browser);
+      await shot5(browser);
+      await shot6(browser);
+      await shot7(browser);
+    }
+    if (SITE_OTP) {
+      await shotOtpForm(browser);
+      await shotOtpCheckout(browser);
+      await shotOtpSettings(browser);
+    }
   } finally {
     await browser.close();
   }

@@ -167,3 +167,76 @@
 .intelebox-iti.intelebox-no-arrow .iti__arrow {
   display: none;
 }
+
+/* Phone verification (OTP), public/js/intelebox-otp.js. Inherits the form's
+   font and colours; buttons stay close to the theme's own. */
+.intelebox-otp-hidden,
+.intelebox-otp [hidden] {
+  display: none !important;
+}
+.intelebox-otp {
+  margin-block: 8px;
+  font: inherit;
+  color: inherit;
+}
+.intelebox-otp__button {
+  font: inherit;
+  cursor: pointer;
+}
+.intelebox-otp__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.intelebox-otp__label {
+  display: block;
+  margin-block-end: 6px;
+}
+.intelebox-otp__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+}
+.intelebox-otp__input {
+  flex: 1 1 8em;
+  min-width: 0;
+  max-width: 14em;
+  font: inherit;
+  letter-spacing: 0.2em;
+  text-align: start;
+}
+.intelebox-otp__links,
+.intelebox-otp__done {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+  margin: 8px 0 0;
+}
+/* Secondary actions read as links, not buttons. */
+.intelebox-otp .intelebox-otp__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  font-size: 0.9em;
+  min-height: 0;
+  box-shadow: none;
+}
+.intelebox-otp__hint {
+  margin: 6px 0 0;
+  font-size: 0.9em;
+  opacity: 0.8;
+}
+.intelebox-otp__mark {
+  font-weight: 600;
+  color: #00795e;
+}
+.intelebox-otp__message {
+  margin: 6px 0 0;
+  color: #a83a3a;
+}
+.intelebox-otp__message:empty {
+  display: none;
+}

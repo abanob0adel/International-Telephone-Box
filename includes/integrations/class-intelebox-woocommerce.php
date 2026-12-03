@@ -14,6 +14,7 @@
 
 namespace International_Telephone_Box\Integrations;
 
+use International_Telephone_Box\Intelebox_OTP;
 use International_Telephone_Box\Intelebox_Settings;
 use International_Telephone_Box\Intelebox_Validator;
 
@@ -78,18 +79,44 @@ class Intelebox_WooCommerce
      */
     public function validate_checkout( $data, $errors )
     {
-        if ( ! $this->wc_validate_enabled() ) {
-            return;
-        }
         if ( ! is_array( $data ) || ! is_object( $errors ) || ! method_exists( $errors, 'add' ) ) {
             return;
         }
 
-        $this->validate_checkout_field( $errors, $data, 'billing_phone', 'billing_country', $this->billing_label() );
+        if ( $this->wc_validate_enabled() ) {
+            $this->validate_checkout_field( $errors, $data, 'billing_phone', 'billing_country', $this->billing_label() );
 
-        if ( $this->wc_shipping_phone_enabled() && $this->field_present( $data, 'shipping_phone' ) ) {
-            $this->validate_checkout_field( $errors, $data, 'shipping_phone', 'shipping_country', $this->shipping_label() );
+            if ( $this->wc_shipping_phone_enabled() && $this->field_present( $data, 'shipping_phone' ) ) {
+                $this->validate_checkout_field( $errors, $data, 'shipping_phone', 'shipping_country', $this->shipping_label() );
+            }
         }
+
+        $this->validate_otp_checkout( $errors, $data );
+    }
+
+    /**
+     * Require a verified billing phone on classic checkout.
+     *
+     * @param \WP_Error $errors WooCommerce error collector.
+     * @param array     $data   Posted checkout data.
+     * @return void
+     */
+    private function validate_otp_checkout( $errors, array $data ): void
+    {
+        if ( ! Intelebox_OTP::enforcement_enabled( 'woocommerce' ) ) {
+            return;
+        }
+
+        $phone = $this->posted_value( $data, 'billing_phone' );
+        if ( '' === trim( $phone ) ) {
+            return;
+        }
+
+        if ( Intelebox_OTP::is_verified( $phone ) ) {
+            return;
+        }
+
+        $errors->add( 'billing_phone', Intelebox_OTP::verify_message() );
     }
 
     /**
@@ -200,17 +227,50 @@ class Intelebox_WooCommerce
      */
     public function validate_block_order( $order, $errors )
     {
-        if ( ! $this->wc_validate_enabled() ) {
+        if ( $this->wc_validate_enabled() ) {
+            foreach ( $this->block_phone_types_to_validate( $order ) as $type ) {
+                $result = $this->check_order_phone( $order, $type );
+                if ( ! $result['ok'] ) {
+                    $label = 'shipping' === $type ? $this->shipping_label() : $this->billing_label();
+                    $errors->add( "intelebox_{$type}_phone", $label . ': ' . Intelebox_Validator::message( $result['code'] ) );
+                }
+            }
+        }
+
+        $this->validate_otp_block_order( $order, $errors );
+    }
+
+    /**
+     * Require a verified billing phone on the Checkout block.
+     *
+     * @param \WC_Order  $order  Order being placed.
+     * @param \WP_Error $errors Errors shown to the shopper.
+     * @return void
+     */
+    private function validate_otp_block_order( $order, $errors ): void
+    {
+        if ( ! Intelebox_OTP::enforcement_enabled( 'woocommerce' ) ) {
             return;
         }
 
-        foreach ( $this->block_phone_types_to_validate( $order ) as $type ) {
-            $result = $this->check_order_phone( $order, $type );
-            if ( ! $result['ok'] ) {
-                $label = 'shipping' === $type ? $this->shipping_label() : $this->billing_label();
-                $errors->add( "intelebox_{$type}_phone", $label . ': ' . Intelebox_Validator::message( $result['code'] ) );
-            }
+        if ( ! is_object( $errors ) || ! method_exists( $errors, 'add' ) ) {
+            return;
         }
+
+        if ( ! is_object( $order ) || ! method_exists( $order, 'get_billing_phone' ) ) {
+            return;
+        }
+
+        $phone = (string) $order->get_billing_phone();
+        if ( '' === trim( $phone ) ) {
+            return;
+        }
+
+        if ( Intelebox_OTP::is_verified( $phone ) ) {
+            return;
+        }
+
+        $errors->add( 'billing_phone', Intelebox_OTP::verify_message() );
     }
 
     /**
