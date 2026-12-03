@@ -2,9 +2,9 @@
 
 /**
  * Plugin Name: International Telephone Box
- * Plugin URI: https://wordpress.org/plugins/international-telephone-box/
+ * Plugin URI: https://itb.abanob.co/
  * Description: Country flags, dial codes and real validation for every phone field, including WooCommerce checkout, Contact Form 7, Gravity Forms and Elementor forms.
- * Version: 1.6.0
+ * Version: 1.6.1
  * Requires at least: 5.0
  * Requires PHP: 7.4
  * WC requires at least: 9.9
@@ -23,11 +23,12 @@ if (! defined('WPINC')) {
 }
 
 // Define plugin constants
-define('INTELEBOX_VERSION', '1.6.0');
+define('INTELEBOX_VERSION', '1.6.1');
 define('INTELEBOX_INTL_TEL_INPUT_VERSION', '29.5.12');
 define('INTELEBOX_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('INTELEBOX_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('INTELEBOX_PLUGIN_FILE', __FILE__);
+define('INTELEBOX_DOCS_URL', 'https://itb.abanob.co/');
 
 // Include main class
 require_once INTELEBOX_PLUGIN_DIR . 'includes/class-intelebox-main.php';

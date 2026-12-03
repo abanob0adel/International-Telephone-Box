@@ -4,7 +4,7 @@ Tags: phone, country code, phone validation, woocommerce, contact form 7
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,6 +15,8 @@ International phone field with country flags, dial codes and real validation for
 International Telephone Box adds country flags, dial codes and real phone number validation to every phone field on your WordPress site, including WooCommerce checkout, Contact Form 7, Gravity Forms and Elementor forms.
 
 Activate it and every `input[type="tel"]` on the site gets a searchable country code dropdown with 243 countries, including fields added dynamically by form builders and fields in Elementor popups. Visitors pick their country and type their number the way they know it; you get one clean international number (E.164, for example `+201012345678`), ready for delivery companies, SMS and WhatsApp.
+
+Documentation and live demo: https://itb.abanob.co/
 
 = Works with =
 
@@ -225,6 +227,10 @@ This plugin connects to the following external services:
 
 == Changelog ==
 
+= 1.6.1 =
+* New: a Documentation link to https://itb.abanob.co/ on the Plugins screen and the Phone Box pages.
+* Fixed: after leaving a valid phone field, the dial code showed twice ("+20" in the country box and "+2010…" in the field). The field now shows the number formatted for its country, and forms, WooCommerce orders and Contact Form 7 still receive the full international number (for example `+201012345678`).
+
 = 1.6.0 =
 * New: phone verification by one-time code (OTP) with otp.com, in **Phone Box → OTP**. Visitors get a Send code button; WooCommerce checkout (classic and Checkout block) and Contact Form 7 are checked on the server, other forms optionally in the browser.
 * New: rate limits per number, per visitor and per site; the API key is stored separately and never sent to the browser.
@@ -303,6 +309,9 @@ This plugin connects to the following external services:
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.6.1 =
+The dial code no longer shows twice after typing a number. Submitted numbers stay in full international format.
 
 = 1.6.0 =
 Adds optional phone verification by one-time code (OTP) with otp.com. It is off until you turn it on in Phone Box → OTP.
