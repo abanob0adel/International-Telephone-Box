@@ -218,6 +218,10 @@ This plugin connects to the following external services:
 5. Phone Box → Countries: offered countries, default and fallback country, preferred countries and a live preview.
 6. Phone Box → Appearance: what the country box shows, its position, spacing, arrow and country list, with a live preview.
 7. An Arabic (right-to-left) site: country names in Arabic, the number typed left to right.
+8. Phone verification (OTP), step 1: the visitor types the number and clicks Send code.
+9. Step 2: the code input takes the number's place, with Verify, Change number and a Resend countdown.
+10. Step 3: the WooCommerce Checkout block with a verified billing phone; the order can now be placed.
+11. Phone Box → OTP: turn verification on, choose otp.com, paste the API key and choose where it applies.
 
 == Changelog ==
 
