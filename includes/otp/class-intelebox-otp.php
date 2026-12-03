@@ -260,6 +260,11 @@ class Intelebox_OTP
             return $stored;
         }
 
+        // An error logged with the old key says nothing about the new one.
+        if ( $value !== $stored ) {
+            update_option( self::LAST_ERROR_OPTION, array(), false );
+        }
+
         return $value;
     }
 
