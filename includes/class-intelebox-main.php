@@ -141,6 +141,22 @@ class Intelebox_Main
             'window.inteleboxConfig = ' . wp_json_encode( self::public_config() ) . ';',
             'before'
         );
+
+        // Phone verification: only while it is on and a key is saved.
+        if ( Intelebox_OTP::is_active() ) {
+            wp_enqueue_script(
+                'intelebox-otp',
+                INTELEBOX_PLUGIN_URL . 'public/js/intelebox-otp.js',
+                array( 'international-telephone-box' ),
+                INTELEBOX_VERSION,
+                true
+            );
+            wp_add_inline_script(
+                'intelebox-otp',
+                'window.inteleboxConfig = window.inteleboxConfig || {}; window.inteleboxConfig.otp = ' . wp_json_encode( Intelebox_OTP::public_config() ) . ';',
+                'before'
+            );
+        }
     }
 
     /**

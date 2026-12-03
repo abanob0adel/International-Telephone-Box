@@ -454,6 +454,64 @@ class Intelebox_OTP
     }
 
     /**
+     * Front-end settings for public/js/intelebox-otp.js (window.inteleboxConfig.otp).
+     *
+     * Per-visitor data (REST nonce, verified numbers) is only added for
+     * logged-in users: guest pages may be cached and shown to other visitors.
+     *
+     * @return array
+     */
+    public static function public_config(): array
+    {
+        $settings = self::get();
+
+        $config = array(
+            'restUrl'    => esc_url_raw( rest_url( 'intelebox/v1/' ) ),
+            'locations'  => array(
+                'woocommerce' => self::enforcement_enabled( 'woocommerce' ),
+                'cf7'         => self::enforcement_enabled( 'cf7' ),
+                'other'       => self::enforcement_enabled( 'other_forms' ),
+            ),
+            'isCheckout' => function_exists( 'is_checkout' ) && is_checkout(),
+            'failOpen'   => 'allow' === $settings['if_unavailable'],
+            'sandbox'    => self::is_sandbox(),
+            'nonce'      => '',
+            'verified'   => array(),
+            'strings'    => array(
+                'send'        => __( 'Send code', 'international-telephone-box' ),
+                'sending'     => __( 'Sending…', 'international-telephone-box' ),
+                /* translators: 1: masked phone number, 2: channel, e.g. SMS or WhatsApp. */
+                'codeLabel'   => __( 'Enter the code sent to %1$s by %2$s', 'international-telephone-box' ),
+                'channels'    => array(
+                    'sms'      => __( 'SMS', 'international-telephone-box' ),
+                    'whatsapp' => __( 'WhatsApp', 'international-telephone-box' ),
+                    'email'    => __( 'email', 'international-telephone-box' ),
+                    'telegram' => __( 'Telegram', 'international-telephone-box' ),
+                ),
+                'verify'      => __( 'Verify', 'international-telephone-box' ),
+                'verifying'   => __( 'Checking…', 'international-telephone-box' ),
+                'change'      => __( 'Change number', 'international-telephone-box' ),
+                'resend'      => __( 'Resend code', 'international-telephone-box' ),
+                /* translators: %d: seconds until a new code can be requested. */
+                'resendIn'    => __( 'Resend in %d s', 'international-telephone-box' ),
+                'verified'    => __( 'Verified', 'international-telephone-box' ),
+                'sandbox'     => __( 'Sandbox: use the code 123456.', 'international-telephone-box' ),
+                'required'    => __( 'Please verify your phone number first.', 'international-telephone-box' ),
+                'unavailable' => __( 'Phone verification is unavailable right now. You can still send the form.', 'international-telephone-box' ),
+                'network'     => __( 'Could not connect. Please try again.', 'international-telephone-box' ),
+            ),
+        );
+
+        if ( is_user_logged_in() ) {
+            $config['nonce'] = wp_create_nonce( 'wp_rest' );
+            $stored          = get_user_meta( get_current_user_id(), self::VERIFIED_META, true );
+            $config['verified'] = is_array( $stored ) ? self::clean_phone_list( $stored ) : array();
+        }
+
+        return $config;
+    }
+
+    /**
      * The message shown when a phone number has not been verified yet.
      *
      * @return string

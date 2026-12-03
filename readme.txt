@@ -4,7 +4,7 @@ Tags: phone, country code, phone validation, woocommerce, contact form 7
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.1
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,7 @@ On Arabic and other right-to-left sites, country names follow the site language.
 * A settings page to choose which countries are offered
 * WooCommerce: classic checkout, the Checkout block and My Account, with server-side validation
 * Arabic and other right-to-left sites, with country names in the site language
+* Optional phone verification by one-time code (OTP) for WooCommerce checkout and Contact Form 7
 
 = Settings =
 
@@ -72,6 +73,18 @@ The phone field on the classic checkout, the Checkout block and My Account → A
 Server-side validation needs PHP 8.1 or newer. On older PHP the plugin keeps working with browser validation only.
 
 To make the phone field required, edit the Checkout page, select the Checkout block and set **Phone** to **Required** (classic checkout: Appearance → Customize → WooCommerce → Checkout).
+
+= Phone verification (OTP) =
+
+Ask visitors to confirm their phone number with a one-time code before a form is sent. Turn it on in **Phone Box → OTP**, pick the provider (otp.com) and paste your API key.
+
+* **WooCommerce checkout:** the billing phone on the classic checkout and the Checkout block must be verified before the order is placed. Checked on the server.
+* **Contact Form 7:** phone fields must be verified before the form is sent. Checked on the server.
+* **Other forms:** optional, and checked in the browser only, so a bot can skip it.
+
+The visitor clicks **Send code**, types the code they receive by SMS or WhatsApp, and the form can be sent. A verified number is remembered for a day, and for logged-in customers it is remembered on their account. Codes are rate-limited per number, per visitor and per site, and the API key never reaches the browser. If the service can't send codes (for example when your balance runs out), you choose whether forms go through or are blocked.
+
+Verification needs an otp.com account, which is paid per message. With a sandbox key (`otp_test_…`) no messages are sent and the code is always `123456`, so you can try it for free.
 
 = Shortcode =
 
@@ -115,6 +128,14 @@ Use Contact Form 7's `[tel]` field (for example `[tel your-phone]`). The plugin 
 
 Yes. The Tel field of an Elementor form gets the country code dropdown, including forms inside Elementor popups, which are enhanced when the popup opens.
 
+= How do I verify phone numbers with a one-time code (OTP)? =
+
+Go to **Phone Box → OTP**, turn on verification, choose otp.com and paste your API key, then choose where it applies (WooCommerce checkout, Contact Form 7, other forms). Visitors then get a **Send code** button next to the phone field.
+
+= Does OTP work with the WooCommerce Checkout block? =
+
+Yes. The billing phone on the Checkout block and on the classic checkout must be verified before the order is placed, and the order is checked again on the server.
+
 = Does it work with the WooCommerce Checkout block? =
 
 Yes. The number is synced to the Checkout block, an invalid number shows the block's own error message under the field, and the order is validated again on the server before payment.
@@ -129,7 +150,7 @@ Yes. On Arabic and other right-to-left sites, country names are shown in the sit
 
 = Does it send visitor data anywhere? =
 
-Only if IP-based country detection is on. Then the visitor's browser asks ipapi.co for the visitor's country, to preselect it in the phone field. Turn it off in **Phone Box → Countries**; when it is off, no request to ipapi.co is made and the fallback country is used. See External Services below.
+Only for two optional features. IP-based country detection: the visitor's browser asks ipapi.co for the visitor's country, to preselect it in the phone field; turn it off in **Phone Box → Countries** and the fallback country is used. Phone verification (OTP), off by default: when a visitor clicks **Send code**, the site sends that phone number and the visitor's IP address to otp.com. See External Services below.
 
 = Can I limit which countries are available? =
 
@@ -173,7 +194,7 @@ The plugin no longer requires jQuery. If your site already loads jQuery (as Elem
 
 == External Services ==
 
-This plugin connects to the following external service:
+This plugin connects to the following external services:
 
 * **IPAPI** - Used to automatically detect the user's country based on IP address to preselect the country code field.
   - What is sent: The plugin sends a request to `https://ipapi.co/json` to retrieve the user's country and location data (IP-based).
@@ -181,6 +202,12 @@ This plugin connects to the following external service:
   - Terms: https://ipapi.co/terms/
   - Privacy: https://ipapi.co/privacy/
   - This lookup can be turned off in **Phone Box → Countries**; when it is off, no request to ipapi.co is made and the fallback country is used.
+
+* **otp.com** - Used to send and check one-time codes, only when phone verification is turned on in **Phone Box → OTP** and a visitor clicks **Send code**.
+  - What is sent: the phone number the visitor asked to verify, the visitor's IP address (used by otp.com against abuse), the site language, and the code the visitor types.
+  - Nothing is sent while verification is off.
+  - Terms: https://otp.com/terms-of-service
+  - Privacy: https://otp.com/privacy-policy
 
 == Screenshots ==
 
@@ -193,6 +220,12 @@ This plugin connects to the following external service:
 7. An Arabic (right-to-left) site: country names in Arabic, the number typed left to right.
 
 == Changelog ==
+
+= 1.6.0 =
+* New: phone verification by one-time code (OTP) with otp.com, in **Phone Box → OTP**. Visitors get a Send code button; WooCommerce checkout (classic and Checkout block) and Contact Form 7 are checked on the server, other forms optionally in the browser.
+* New: rate limits per number, per visitor and per site; the API key is stored separately and never sent to the browser.
+* New: choose whether forms go through or are blocked when the verification service is unavailable.
+* New: `intelebox_otp`, `intelebox_otp_api_key` and `intelebox_otp_last_error` options and `intelebox_verified_phones` user meta; all removed on uninstall.
 
 = 1.5.1 =
 * New: a one-time, dismissible request for a WordPress.org review on the Phone Box pages, after 14 days.
@@ -266,6 +299,9 @@ This plugin connects to the following external service:
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.6.0 =
+Adds optional phone verification by one-time code (OTP) with otp.com. It is off until you turn it on in Phone Box → OTP.
 
 = 1.5.1 =
 The dial code matches the number's font, Contact Form 7 phone fields keep their width, a clearer plugin description and a one-time, dismissible review request on the Phone Box pages.

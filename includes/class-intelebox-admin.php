@@ -761,21 +761,25 @@ class Intelebox_Admin
             </div>
             <div class="intelebox-section__main">
                 <?php if ( $woocommerce_active ) : ?>
-                    <input type="hidden" name="intelebox_otp[woocommerce]" value="0">
-                    <label class="intelebox-toggle" for="intelebox-otp-woocommerce">
-                        <input type="checkbox" role="switch" class="intelebox-toggle__input" id="intelebox-otp-woocommerce" name="intelebox_otp[woocommerce]" value="1" <?php checked( $settings['woocommerce'], true ); ?>>
-                        <span class="intelebox-toggle__track" aria-hidden="true"></span>
-                        <span class="intelebox-toggle__label"><?php esc_html_e( 'WooCommerce checkout (billing phone)', 'international-telephone-box' ); ?></span>
-                    </label>
+                    <div class="intelebox-field">
+                        <input type="hidden" name="intelebox_otp[woocommerce]" value="0">
+                        <label class="intelebox-toggle" for="intelebox-otp-woocommerce">
+                            <input type="checkbox" role="switch" class="intelebox-toggle__input" id="intelebox-otp-woocommerce" name="intelebox_otp[woocommerce]" value="1" <?php checked( $settings['woocommerce'], true ); ?>>
+                            <span class="intelebox-toggle__track" aria-hidden="true"></span>
+                            <span class="intelebox-toggle__label"><?php esc_html_e( 'WooCommerce checkout (billing phone)', 'international-telephone-box' ); ?></span>
+                        </label>
+                    </div>
                 <?php endif; ?>
 
                 <?php if ( $cf7_active ) : ?>
-                    <input type="hidden" name="intelebox_otp[cf7]" value="0">
-                    <label class="intelebox-toggle" for="intelebox-otp-cf7">
-                        <input type="checkbox" role="switch" class="intelebox-toggle__input" id="intelebox-otp-cf7" name="intelebox_otp[cf7]" value="1" <?php checked( $settings['cf7'], true ); ?>>
-                        <span class="intelebox-toggle__track" aria-hidden="true"></span>
-                        <span class="intelebox-toggle__label"><?php esc_html_e( 'Contact Form 7', 'international-telephone-box' ); ?></span>
-                    </label>
+                    <div class="intelebox-field">
+                        <input type="hidden" name="intelebox_otp[cf7]" value="0">
+                        <label class="intelebox-toggle" for="intelebox-otp-cf7">
+                            <input type="checkbox" role="switch" class="intelebox-toggle__input" id="intelebox-otp-cf7" name="intelebox_otp[cf7]" value="1" <?php checked( $settings['cf7'], true ); ?>>
+                            <span class="intelebox-toggle__track" aria-hidden="true"></span>
+                            <span class="intelebox-toggle__label"><?php esc_html_e( 'Contact Form 7', 'international-telephone-box' ); ?></span>
+                        </label>
+                    </div>
                 <?php endif; ?>
 
                 <div class="intelebox-field">

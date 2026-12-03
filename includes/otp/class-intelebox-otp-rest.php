@@ -578,6 +578,9 @@ class Intelebox_OTP_Rest
                 return $this->error( 'invalid_number', 422 );
             case 'no_channel':
                 return $this->error( 'no_channel', 422 );
+            case 'blocked':
+                // A refusal for this number (country, IP, policy), not an outage.
+                return $this->error( 'no_channel', 403 );
             case 'rate_limited':
                 return $this->error( 'rate_limited', 429, array( 'retry_after' => max( 1, (int) $result->retry_after ) ) );
             case 'expired':
