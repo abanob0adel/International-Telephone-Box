@@ -16,6 +16,9 @@ function intelebox_uninstall_delete_option() {
     delete_option( 'intelebox_settings' );
     delete_option( 'intelebox_appearance' );
     delete_option( 'intelebox_installed_at' );
+    delete_option( 'intelebox_otp' );
+    delete_option( 'intelebox_otp_api_key' );
+    delete_option( 'intelebox_otp_last_error' );
 }
 
 if ( is_multisite() ) {
@@ -31,9 +34,15 @@ if ( is_multisite() ) {
     delete_site_option( 'intelebox_settings' );
     delete_site_option( 'intelebox_appearance' );
     delete_site_option( 'intelebox_installed_at' );
+    delete_site_option( 'intelebox_otp' );
+    delete_site_option( 'intelebox_otp_api_key' );
+    delete_site_option( 'intelebox_otp_last_error' );
 } else {
     intelebox_uninstall_delete_option();
 }
 
 // Review notice state, for every user (user meta is shared by the whole network).
 delete_metadata( 'user', 0, 'intelebox_review_notice', '', true );
+
+// Verified phone numbers, for every user.
+delete_metadata( 'user', 0, 'intelebox_verified_phones', '', true );

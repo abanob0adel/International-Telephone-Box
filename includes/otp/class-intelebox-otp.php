@@ -79,6 +79,36 @@ class Intelebox_OTP
     const LOGGED_ERRORS = array( 'bad_key', 'no_balance', 'blocked', 'unavailable' );
 
     /**
+     * Cookie that remembers a verified visitor.
+     */
+    const COOKIE_NAME = 'intelebox_otp';
+
+    /**
+     * User meta key holding verified numbers for a logged-in user.
+     */
+    const VERIFIED_META = 'intelebox_verified_phones';
+
+    /**
+     * Transient prefix for a visitor's verified numbers.
+     */
+    const VERIFIED_TRANSIENT_PREFIX = 'intelebox_otp_v_';
+
+    /**
+     * Most verified numbers kept per visitor / user.
+     */
+    const MAX_VERIFIED = 5;
+
+    /**
+     * Verified-number lifetime, in seconds (1 day).
+     */
+    const VERIFIED_TTL = 86400;
+
+    /**
+     * How long a logged provider error makes the service "unavailable".
+     */
+    const UNAVAILABLE_TTL = 600;
+
+    /**
      * Register the settings and the private options.
      *
      * Hooked on `admin_init`.
@@ -421,6 +451,257 @@ class Intelebox_OTP
             default:
                 return '';
         }
+    }
+
+    /**
+     * The message shown when a phone number has not been verified yet.
+     *
+     * @return string
+     */
+    public static function verify_message(): string
+    {
+        return __( 'Please verify your phone number with the code we sent you.', 'international-telephone-box' );
+    }
+
+    /**
+     * Whether enforcement should run for a location.
+     *
+     * Enforcement needs an active provider, the location toggle, and a
+     * provider that is not currently failing when `if_unavailable` is
+     * `allow`.
+     *
+     * @param string $location One of `woocommerce`, `cf7`, `other_forms`.
+     * @return bool
+     */
+    public static function enforcement_enabled( string $location ): bool
+    {
+        if ( ! in_array( $location, array( 'woocommerce', 'cf7', 'other_forms' ), true ) ) {
+            return false;
+        }
+
+        if ( ! self::is_active() ) {
+            return false;
+        }
+
+        $settings = self::get();
+        if ( empty( $settings[ $location ] ) ) {
+            return false;
+        }
+
+        if ( 'allow' === $settings['if_unavailable'] && self::provider_unavailable() ) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Whether the provider logged a service-level failure in the last 10 minutes.
+     *
+     * @return bool
+     */
+    public static function provider_unavailable(): bool
+    {
+        $last = self::last_error();
+        if ( empty( $last['time'] ) || (int) $last['time'] <= 0 ) {
+            return false;
+        }
+
+        if ( time() - (int) $last['time'] > self::UNAVAILABLE_TTL ) {
+            return false;
+        }
+
+        return in_array( (string) $last['type'], array( 'bad_key', 'no_balance', 'unavailable' ), true );
+    }
+
+    /**
+     * Whether a phone number has been verified for this visitor.
+     *
+     * Compares normalised E.164 numbers only.
+     *
+     * @param string $e164 Phone number in E.164 form.
+     * @return bool
+     */
+    public static function is_verified( string $e164 ): bool
+    {
+        $phone = self::normalize_phone( $e164 );
+        if ( '' === $phone ) {
+            return false;
+        }
+
+        $token = self::session_token();
+        if ( '' !== $token ) {
+            $phones = get_transient( self::VERIFIED_TRANSIENT_PREFIX . wp_hash( $token ) );
+            if ( is_array( $phones ) && in_array( $phone, self::clean_phone_list( $phones ), true ) ) {
+                return true;
+            }
+        }
+
+        if ( is_user_logged_in() ) {
+            $user_id = (int) get_current_user_id();
+            if ( $user_id > 0 ) {
+                $stored = get_user_meta( $user_id, self::VERIFIED_META, true );
+                if ( is_array( $stored ) && in_array( $phone, self::clean_phone_list( $stored ), true ) ) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Remember a verified phone number for the visitor and the current user.
+     *
+     * @param string $e164 Phone number in E.164 form.
+     * @return void
+     */
+    public static function mark_verified( string $e164 ): void
+    {
+        $phone = self::normalize_phone( $e164 );
+        if ( '' === $phone ) {
+            return;
+        }
+
+        $token = self::ensure_session_token();
+        if ( '' === $token ) {
+            return;
+        }
+
+        $key    = self::VERIFIED_TRANSIENT_PREFIX . wp_hash( $token );
+        $phones = get_transient( $key );
+        $phones = is_array( $phones ) ? self::clean_phone_list( $phones ) : array();
+        if ( ! in_array( $phone, $phones, true ) ) {
+            array_unshift( $phones, $phone );
+        }
+        set_transient( $key, array_slice( $phones, 0, self::MAX_VERIFIED ), self::VERIFIED_TTL );
+
+        if ( ! is_user_logged_in() ) {
+            return;
+        }
+
+        $user_id = (int) get_current_user_id();
+        if ( $user_id <= 0 ) {
+            return;
+        }
+
+        $stored = get_user_meta( $user_id, self::VERIFIED_META, true );
+        $stored = is_array( $stored ) ? self::clean_phone_list( $stored ) : array();
+        if ( ! in_array( $phone, $stored, true ) ) {
+            array_unshift( $stored, $phone );
+        }
+        update_user_meta( $user_id, self::VERIFIED_META, array_slice( $stored, 0, self::MAX_VERIFIED ) );
+    }
+
+    /**
+     * Read the verification cookie token.
+     *
+     * @return string '' when missing or malformed.
+     */
+    private static function session_token(): string
+    {
+        if ( ! isset( $_COOKIE[ self::COOKIE_NAME ] ) || ! is_string( $_COOKIE[ self::COOKIE_NAME ] ) ) {
+            return '';
+        }
+
+        $token = trim( $_COOKIE[ self::COOKIE_NAME ] );
+
+        return 1 === preg_match( '/^[A-Za-z0-9]{32}$/', $token ) ? $token : '';
+    }
+
+    /**
+     * Return the existing verification cookie token, or create one.
+     *
+     * @return string '' when a token cannot be created.
+     */
+    private static function ensure_session_token(): string
+    {
+        $token = self::session_token();
+        if ( '' !== $token ) {
+            return $token;
+        }
+
+        $token = wp_generate_password( 32, false );
+        if ( ! is_string( $token ) || 1 !== preg_match( '/^[A-Za-z0-9]{32}$/', $token ) ) {
+            return '';
+        }
+
+        self::set_session_cookie( $token );
+        $_COOKIE[ self::COOKIE_NAME ] = $token;
+
+        return $token;
+    }
+
+    /**
+     * Set the HttpOnly, SameSite=Lax verification cookie.
+     *
+     * @param string $token Random session token.
+     * @return void
+     */
+    private static function set_session_cookie( string $token ): void
+    {
+        $path   = defined( 'COOKIEPATH' ) && COOKIEPATH ? COOKIEPATH : '/';
+        $domain = defined( 'COOKIE_DOMAIN' ) && COOKIE_DOMAIN ? COOKIE_DOMAIN : '';
+
+        setcookie(
+            self::COOKIE_NAME,
+            $token,
+            array(
+                'expires'  => time() + self::VERIFIED_TTL,
+                'path'     => $path,
+                'domain'   => $domain,
+                'secure'   => function_exists( 'is_ssl' ) ? is_ssl() : false,
+                'httponly' => true,
+                'samesite' => 'Lax',
+            )
+        );
+    }
+
+    /**
+     * Normalise a phone number to E.164 for comparison.
+     *
+     * @param string $phone Raw phone number.
+     * @return string '' when the number cannot be normalised.
+     */
+    private static function normalize_phone( string $phone ): string
+    {
+        $phone = trim( $phone );
+        if ( '' === $phone ) {
+            return '';
+        }
+
+        $result = Intelebox_Validator::check( $phone );
+        if ( ! empty( $result['e164'] ) ) {
+            return (string) $result['e164'];
+        }
+
+        if ( 'unavailable' === $result['code'] && 1 === preg_match( '/^\+[1-9]\d{6,14}$/', $phone ) ) {
+            return $phone;
+        }
+
+        return '';
+    }
+
+    /**
+     * Keep a clean, unique, reindexed list of phone strings.
+     *
+     * @param array $phones Raw list.
+     * @return string[]
+     */
+    private static function clean_phone_list( array $phones ): array
+    {
+        $clean = array();
+        foreach ( $phones as $phone ) {
+            if ( ! is_string( $phone ) ) {
+                continue;
+            }
+            $phone = trim( $phone );
+            if ( '' !== $phone && ! in_array( $phone, $clean, true ) ) {
+                $clean[] = $phone;
+            }
+        }
+
+        return $clean;
     }
 
     /**
