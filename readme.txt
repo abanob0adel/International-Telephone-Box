@@ -16,6 +16,8 @@ International Telephone Box adds country flags, dial codes and real phone number
 
 Activate it and every `input[type="tel"]` on the site gets a searchable country code dropdown with 243 countries, including fields added dynamically by form builders and fields in Elementor popups. Visitors pick their country and type their number the way they know it; you get one clean international number (E.164, for example `+201012345678`), ready for delivery companies, SMS and WhatsApp.
 
+Documentation and live demo: https://itb.abanob.co/
+
 = Works with =
 
 * **WooCommerce phone validation:** classic checkout, the Checkout block and My Account, checked on the server and saved in E.164.
@@ -226,6 +228,7 @@ This plugin connects to the following external services:
 == Changelog ==
 
 = 1.6.1 =
+* New: a Documentation link to https://itb.abanob.co/ on the Plugins screen and the Phone Box pages.
 * Fixed: after leaving a valid phone field, the dial code showed twice ("+20" in the country box and "+2010…" in the field). The field now shows the number formatted for its country, and forms, WooCommerce orders and Contact Form 7 still receive the full international number (for example `+201012345678`).
 
 = 1.6.0 =

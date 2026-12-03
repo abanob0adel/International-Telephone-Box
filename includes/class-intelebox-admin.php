@@ -55,6 +55,7 @@ class Intelebox_Admin
             'plugin_action_links_' . plugin_basename( INTELEBOX_PLUGIN_FILE ),
             array( $this, 'add_action_link' )
         );
+        add_filter( 'plugin_row_meta', array( $this, 'add_row_meta' ), 10, 2 );
     }
 
     /**
@@ -174,6 +175,29 @@ class Intelebox_Admin
         );
 
         array_unshift( $links, $settings_link );
+
+        return $links;
+    }
+
+    /**
+     * Add a Documentation link next to "View details" on the Plugins screen.
+     *
+     * @param string[] $links Row meta links.
+     * @param string   $file  Plugin basename of the row.
+     * @return string[]
+     */
+    public function add_row_meta( $links, $file ): array
+    {
+        $links = (array) $links;
+        if ( plugin_basename( INTELEBOX_PLUGIN_FILE ) !== $file ) {
+            return $links;
+        }
+
+        $links[] = sprintf(
+            '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+            esc_url( INTELEBOX_DOCS_URL ),
+            esc_html__( 'Documentation', 'international-telephone-box' )
+        );
 
         return $links;
     }
@@ -320,7 +344,7 @@ class Intelebox_Admin
     <header class="intelebox-header">
         <p class="intelebox-eyebrow"><?php esc_html_e( 'International Telephone Box · Settings', 'international-telephone-box' ); ?></p>
         <h1 class="intelebox-title"><?php esc_html_e( 'Phone field', 'international-telephone-box' ); ?> <em><?php echo esc_html( $titles[ $tab ] ); ?></em></h1>
-        <p class="intelebox-intro"><?php echo esc_html( $intros[ $tab ] ); ?></p>
+        <p class="intelebox-intro"><?php echo esc_html( $intros[ $tab ] ); ?> <a class="intelebox-text-button" href="<?php echo esc_url( INTELEBOX_DOCS_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Documentation', 'international-telephone-box' ); ?></a></p>
     </header>
 
     <?php
