@@ -4,7 +4,7 @@ Tags: phone, country code, phone validation, woocommerce, contact form 7
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -225,6 +225,9 @@ This plugin connects to the following external services:
 
 == Changelog ==
 
+= 1.6.1 =
+* Fixed: after leaving a valid phone field, the dial code showed twice ("+20" in the country box and "+2010…" in the field). The field now shows the number formatted for its country, and forms, WooCommerce orders and Contact Form 7 still receive the full international number (for example `+201012345678`).
+
 = 1.6.0 =
 * New: phone verification by one-time code (OTP) with otp.com, in **Phone Box → OTP**. Visitors get a Send code button; WooCommerce checkout (classic and Checkout block) and Contact Form 7 are checked on the server, other forms optionally in the browser.
 * New: rate limits per number, per visitor and per site; the API key is stored separately and never sent to the browser.
@@ -303,6 +306,9 @@ This plugin connects to the following external services:
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.6.1 =
+The dial code no longer shows twice after typing a number. Submitted numbers stay in full international format.
 
 = 1.6.0 =
 Adds optional phone verification by one-time code (OTP) with otp.com. It is off until you turn it on in Phone Box → OTP.

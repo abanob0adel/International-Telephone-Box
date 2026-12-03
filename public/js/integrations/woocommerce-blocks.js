@@ -19,9 +19,56 @@
     "shipping-phone": { setter: "setShippingAddress", errorKey: "shipping_phone" },
   };
 
-  function push(input, field) {
-    wpData.dispatch("wc/store/cart")[field.setter]({ phone: input.value });
+  // The full international number when it is valid, else what was typed. The
+  // field itself shows the number formatted for its country.
+  function fullNumber(input) {
+    const iti = window.intlTelInput && window.intlTelInput.getInstance(input);
+    try {
+      if (iti && iti.isValidNumberPrecise()) return iti.getNumber();
+    } catch (e) {
+      // Utils not loaded yet.
+    }
+    return input.value;
   }
+
+  function push(input, field) {
+    wpData.dispatch("wc/store/cart")[field.setter]({ phone: fullNumber(input) });
+  }
+
+  // The block writes the store's full number back into the field whenever it
+  // re-renders, which shows the dial code twice next to the separate dial
+  // code ("+20 | +2010…"). Show it formatted for its country again.
+  function reformat(input) {
+    const iti = window.intlTelInput && window.intlTelInput.getInstance(input);
+    // Only when the box shows a separate dial code (not "Flag only").
+    const box = input.closest(".iti");
+    const code = box && box.querySelector(".iti__selected-dial-code");
+    if (!iti || !code || !code.textContent.trim()) return;
+    if (document.activeElement === input || input.value.charAt(0) !== "+") return;
+    const utils = window.intlTelInput.utils;
+    const country = iti.getSelectedCountry();
+    if (!utils || !country || !country.iso2) return;
+    // Write the value directly: setNumber() fires an input event, which makes
+    // the block save the shortened number and render the full one again.
+    let shown = utils.formatNumber(input.value, country.iso2, 1); // 1 = INTERNATIONAL
+    const dial = "+" + country.dialCode;
+    if (shown.indexOf(dial) === 0) shown = shown.slice(dial.length).trim();
+    if (shown && shown.charAt(0) !== "+") input.value = shown;
+  }
+
+  const tracked = [];
+  let pending = false;
+  wpData.subscribe(function () {
+    if (pending || !tracked.length) return;
+    pending = true;
+    // After React has rendered the store change (it renders asynchronously).
+    setTimeout(function () {
+      pending = false;
+      tracked.forEach(function (input) {
+        if (input.isConnected) reformat(input);
+      });
+    }, 50);
+  });
 
   // The block clears the field's error on its own blur handler when the field
   // is not empty, which runs after ours; set our message once it has run.
@@ -58,5 +105,9 @@
     });
 
     if (input.value) push(input, field);
+    tracked.push(input);
+    setTimeout(function () {
+      reformat(input);
+    }, 50);
   });
 })();

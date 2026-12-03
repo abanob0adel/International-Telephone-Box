@@ -211,7 +211,10 @@ function initializeInternationalTelephoneBox(context = document) {
         phoneInput.classList.add("error");
       } else {
         phoneInput.classList.remove("error");
-        phoneInput.value = full;
+        // Show the number formatted for its country. Writing the full number
+        // into the field showed the dial code twice next to the separate dial
+        // code ("+20 | +2010…"); the full number is put back on submit.
+        iti.setNumber(full);
       }
       // Integrations (e.g. the WooCommerce Checkout block) act on the final value.
       phoneInput.dispatchEvent(
@@ -221,6 +224,23 @@ function initializeInternationalTelephoneBox(context = document) {
 
     const form = phoneInput.closest("form");
     if (form) {
+      // Capture phase: runs before the form plugin reads the fields (Contact
+      // Form 7, WooCommerce, Elementor build their request on submit), so they
+      // receive the full international number, e.g. +201012345678.
+      form.addEventListener(
+        "submit",
+        function () {
+          const full = getValidNumber();
+          if (!full || phoneInput.value === full) return;
+          const shown = phoneInput.value;
+          phoneInput.value = full;
+          // Forms that stay on the page (AJAX) show the formatted number again.
+          setTimeout(function () {
+            if (phoneInput.value === full) phoneInput.value = shown;
+          }, 0);
+        },
+        true
+      );
       form.addEventListener("submit", function (e) {
         if (getValidNumber() === null) {
           e.preventDefault();
